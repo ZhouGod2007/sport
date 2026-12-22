@@ -1,0 +1,27 @@
+# 本仓库只放行两个前端项目，其余一律忽略
+/*
+!/.gitignore
+!/README-frontend.md
+!/RuoYi-Vue3-master/
+!/health-user-app/
+
+# ---- 管理端额外排除 ----
+RuoYi-Vue3-master/dist-verify/
+RuoYi-Vue3-master/backup/
+RuoYi-Vue3-master/.idea/
+RuoYi-Vue3-master/node_modules/
+RuoYi-Vue3-master/dist/
+
+# ---- 小程序额外排除 ----
+health-user-app/node_modules/
+health-user-app/dist/
+health-user-app/*.bak-*
+health-user-app/project.private.config.json
+health-user-app/src/pages/login/*.bak-*
+health-user-app/.env.production
+health-user-app/.env.local
+
+# ---- 通用 ----
+.DS_Store
+*.log
+Thumbs.db

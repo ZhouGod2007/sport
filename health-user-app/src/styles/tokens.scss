@@ -1,0 +1,149 @@
+// 健康统计页设计令牌（方向一：温润治愈风）
+// 仅定义变量，不输出任何 CSS 规则，可被多个 scoped 样式安全 @import。
+// 用法：在 <style scoped lang="scss"> 里 @import '@/styles/tokens.scss';
+
+/* ===== 色彩 ===== */
+$color-primary:        #3A8F68;   // 深抹茶绿（主色）
+$color-primary-light:  #5CB389;   // 渐变起始
+$color-primary-bg:     #E8F3ED;   // 浅奶绿
+$color-accent:         #F5A35C;   // 暖橘（核心数字/成就）
+$color-bg-top:         #F7FBF9;   // 背景渐变上
+$color-bg-bottom:      #FFFFFF;   // 背景渐变下
+$color-surface:        #FFFFFF;   // 卡片/反白文字
+$color-accent-light:   #F7C98B;   // 暖橘渐变起始
+$color-accent-deep:    #E68A3C;   // 暖橘渐变结束
+$color-error-bg:       #FEF0F0;   // 错误提示底色
+$color-error:          #F56C6C;   // 错误提示文字/描边
+$color-primary-soft:   rgba(58, 143, 104, 0.12); // 主色进度轨道
+$color-primary-border: rgba(58, 143, 104, 0.24); // 主色描边
+$color-surface-border: rgba(255, 255, 255, 0.80); // 白色高光描边
+$color-accent-soft:    rgba(245, 163, 92, 0.28); // 暖橘勋章投影
+$color-mask:           rgba(34, 51, 43, 0.45);  // 弹层遮罩
+
+$text-1: #22332B;   // 一级文字
+$text-2: #6B7B72;   // 二级文字
+$text-3: #9AA8A1;   // 辅助文字
+$text-disabled: #8A94A6;   // 停用标记文字
+
+/* 运动记录页补充语义色（与统计页共用同一套主色体系） */
+$color-tag-bg:      #F2F5F3;   // 筛选标签/次级胶囊底
+$color-disabled-bg: #F0F2F5;   // 停用标记底
+$color-skeleton-hi: #F7F9F8;   // 骨架屏高光
+
+/* 热力图四级色阶 */
+$heat-0: #F0F2F1;
+$heat-1: #D4E9DD;
+$heat-2: #7CC4A0;
+$heat-3: #3A8F68;
+
+/* ===== 圆角 ===== */
+$radius-lg: 32rpx;   // 大卡片 16px
+$radius-md: 20rpx;   // 小卡片/按钮 10px
+$radius-sm: 12rpx;   // 图表元素 6px
+$radius-xs: 4rpx;    // 热力图格子 2px
+$radius-2xs: 8rpx;   // 小徽标/停用标记 4px
+$radius-pill: 999rpx; // 胶囊按钮/进度条
+$radius-round: 50%;  // 圆形勋章/插画
+
+/* ===== 间距（8px 基准网格）===== */
+$space-page: 32rpx;   // 页面左右边距
+$space-module: 48rpx; // 模块间距 24px
+$space-card: 32rpx;   // 卡片内边距
+$space-sm: 24rpx;
+$space-xs: 16rpx;
+$space-2xs: 8rpx;
+$space-3xs: 4rpx;
+$space-popover: 112rpx; // 柱状图顶部浮层预留区
+
+/* ===== 字号 ===== */
+$font-h1: 36rpx;     // 模块标题 18px/600
+$font-h2: 32rpx;     // 卡片标题 16px/500
+$font-body: 28rpx;   // 正文 14px
+$font-cap: 24rpx;    // 辅助 12px
+$font-sm: 22rpx;     // 次级辅助 11px
+$font-xs: 20rpx;     // 图表标注 10px
+$font-axis: 18rpx;   // 30 天横轴 9px
+$font-title: 40rpx;  // 页面标题 20px
+$font-icon: 34rpx;   // 勋章字符
+$font-num-xl: 96rpx; // 核心成就数字 48px
+$font-num-lg: 56rpx; // 数据卡数字 28px
+$font-num-md: 40rpx; // 长数字/百分比
+$font-num-sm: 44rpx; // 目标完成度
+$font-num-entry: 48rpx; // 运动记录页入口/卡片核心数值 24px
+$font-tag: 26rpx;   // 标签/日期/备注 13px
+
+/* ===== 阴影 ===== */
+$shadow-card: 0 4rpx 24rpx rgba(58, 143, 104, 0.06);
+$shadow-btn:  0 6rpx 16rpx rgba(58, 143, 104, 0.20);
+$shadow-accent: 0 6rpx 18rpx rgba(245, 163, 92, 0.28);
+$shadow-popover: 0 8rpx 24rpx rgba(34, 51, 43, 0.16);
+
+/* ===== 热力图固定网格 ===== */
+$heat-columns: 53;
+$heat-rows: 7;
+$heat-cell: 22rpx;
+$heat-grid-height: 178rpx; // 7 × 22rpx + 6 × 4rpx
+
+/* ===== 运动记录页增量（与健康统计页共用同一套变量） ===== */
+/* 运动类型图标色映射；组件内由 utils/sportType.js 的 TYPE_COLORS 提供同值 */
+$type-colors: (
+  'jump':  #3A8F68,   // 跳绳
+  'run':   #5CB389,   // 跑步
+  'walk':  #7CC4A0,   // 步行
+  'ride':  #4CC9F0,   // 骑行
+  'swim':  #4CC9F0,   // 游泳
+  'gym':   #F5A35C    // 健身
+);
+$danger:      #E08A8A;   // 低饱和删除红（替代原刺眼红）
+$danger-text: #C97B7B;   // 删除文字色
+$divider:     #EEF1F0;   // 细线分隔
+
+/* ===== 我的页面增量（与统计页、运动记录页共用同一套变量） ===== */
+/* 头卡渐变：主色 → 深墨绿 */
+$gradient-header: linear-gradient(135deg, #3A8F68 0%, #2C6B50 55%, #24583F 100%);
+$shadow-header:   0 8rpx 32rpx rgba(44, 107, 80, 0.18);
+$shadow-avatar:   0 4rpx 16rpx rgba(0, 0, 0, 0.15);
+$header-glow:          rgba(255, 255, 255, 0.14);  // 头卡柔光纹理
+$header-line:          rgba(255, 255, 255, 0.18);  // 头卡数据栏分隔线
+$header-text-soft:     rgba(255, 255, 255, 0.65);  // 头卡辅助文字
+$header-icon-bg:       rgba(255, 255, 255, 0.16);  // 头卡设置图标底
+$header-avatar-bg:     rgba(255, 255, 255, 0.20);  // 头像占位底
+$header-avatar-border: rgba(255, 255, 255, 0.85);  // 头像描边
+
+/* 风险操作色（低饱和，文字色沿用 $danger-text） */
+$danger-bg:      #FDF0F0;   // 浅红底
+$danger-border:  #F5D6D6;   // 红描边
+$danger-confirm: #B85C5C;   // 弹窗确认色
+
+/* 状态标签：灰（未绑定）复用 $color-tag-bg / $text-3；绿（已绑定）复用 $color-primary-bg / $color-primary */
+
+/* 菜单与布局 */
+$menu-divider-indent: 128rpx;  // 分隔线左缩进：图标 72 + 间距 24 + 卡片内边距 32
+$header-setting-clearance: 88rpx; // 头卡信息区右侧让位：设置图标 56 + 间距 32
+$space-tabbar: 140rpx;         // 底部导航让位
+
+/* ===== 今日打卡页增量（与统计、运动记录、我的页共用同一套变量） ===== */
+/* 打卡主按钮状态渐变：idle 去设置运动 / setup 开始运动 / running 运动中·暂停 / ready 立即打卡 / busy 打卡中·保存中 */
+$btn-checkin-idle:    linear-gradient(145deg, #5CB389 0%, #3A8F68 100%);
+$btn-checkin-setup:   linear-gradient(145deg, #5CB389 0%, #2C6B50 100%);
+$btn-checkin-running: linear-gradient(145deg, #E0C98A 0%, #B99A5A 100%);
+$btn-checkin-ready:   linear-gradient(145deg, #7CC4A0 0%, #2F9A70 100%);
+$btn-checkin-busy:    linear-gradient(145deg, #7CC4A0 0%, #4CA478 100%);
+$glow-checkin:        0 0 60rpx rgba(58, 143, 104, 0.35), 0 12rpx 40rpx rgba(58, 143, 104, 0.25);
+$glow-checkin-soft:   0 8rpx 24rpx rgba(58, 143, 104, 0.20);
+
+/* 暖橘状态标签（头卡「今日已打卡 N 次」与「打卡已暂停」警示） */
+$tag-orange-bg:   rgba(245, 163, 92, 0.92);
+$tag-orange-text: #FFFFFF;
+
+/* 打卡页状态色：进行中/已暂停徽章（暖金），错误徽章复用 $danger-bg / $danger-text */
+$color-warning-bg: #FBF2DC;
+$color-warning:    #A9812F;
+
+/* ===== 登录页增量（与前四页共用同一套变量） ===== */
+$gradient-btn:       linear-gradient(145deg, #5CB389 0%, #3A8F68 100%); // 主按钮渐变
+$shadow-btn-strong:  0 8rpx 24rpx rgba(58, 143, 104, 0.28);              // 主按钮悬浮投影
+$color-btn-disabled: #E2E9E5;   // 禁用按钮底（浅灰绿，避免冷灰割裂）
+$color-input-border: #E4EAE7;   // 输入框默认描边
+$color-input-bg:     #FAFCFB;   // 输入框默认底
+$focus-ring:         inset 0 0 0 6rpx rgba(58, 143, 104, 0.08); // 输入聚焦内发光（不外扩，避免被折叠容器裁切）

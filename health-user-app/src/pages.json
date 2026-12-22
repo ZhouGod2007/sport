@@ -1,0 +1,179 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^wd-(.*)": "wot-design-uni/components/wd-$1/wd-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/checkin/index",
+      "style": {
+        "navigationBarTitleText": "今日打卡"
+      }
+    },
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/register/register",
+      "style": {
+        "navigationBarTitleText": "注册"
+      }
+    },
+    {
+      "path": "pages/forgot/forgot",
+      "style": {
+        "navigationBarTitleText": "忘记密码"
+      }
+    },
+    {
+      "path": "pages/legal/legal",
+      "style": {
+        "navigationBarTitleText": "用户协议"
+      }
+    },
+    {
+      "path": "pages/record/index",
+      "style": {
+        "navigationBarTitleText": "运动记录",
+        "onReachBottomDistance": 80,
+        "enablePullDownRefresh": true,
+        "backgroundTextStyle": "dark"
+      }
+    },
+    {
+      "path": "pages/exercise/form",
+      "style": {
+        "navigationBarTitleText": "运动记录编辑"
+      }
+    },
+    {
+      "path": "pages/challenge/challenge",
+      "style": {
+        "navigationBarTitleText": "运动挑战"
+      }
+    },
+    {
+      "path": "pages/statistics/index",
+      "style": {
+        "navigationBarTitleText": "健康统计"
+      }
+    },
+    {
+      "path": "pages/statistics/trend",
+      "style": {
+        "navigationBarTitleText": "趋势与热力图"
+      }
+    },
+    {
+      "path": "pages/annual/annual",
+      "style": {
+        "navigationBarTitleText": "年度回顾"
+      }
+    },
+    {
+      "path": "pages/achievements/achievements",
+      "style": {
+        "navigationBarTitleText": "我的成就"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/settings/index",
+      "style": {
+        "navigationBarTitleText": "设置"
+      }
+    },
+    {
+      "path": "pages/settings/profile",
+      "style": {
+        "navigationBarTitleText": "个人资料"
+      }
+    },
+    {
+      "path": "pages/settings/password",
+      "style": {
+        "navigationBarTitleText": "修改密码"
+      }
+    },
+    {
+      "path": "pages/settings/types",
+      "style": {
+        "navigationBarTitleText": "运动类型管理"
+      }
+    },
+    {
+      "path": "pages/history/history",
+      "style": {
+        "navigationBarTitleText": "历史打卡"
+      }
+    },
+    {
+      "path": "pages/goal/goal",
+      "style": {
+        "navigationBarTitleText": "运动目标",
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/announcement/list",
+      "style": {
+        "navigationBarTitleText": "系统公告",
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/announcement/detail",
+      "style": {
+        "navigationBarTitleText": "公告详情"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#8a94a6",
+    "selectedColor": "#3A8F68",
+    "backgroundColor": "#fffefa",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/checkin/index",
+        "text": "今日打卡",
+        "iconPath": "static/tab/today.png",
+        "selectedIconPath": "static/tab/today-active.png"
+      },
+      {
+        "pagePath": "pages/record/index",
+        "text": "运动记录",
+        "iconPath": "static/tab/exercise.png",
+        "selectedIconPath": "static/tab/exercise-active.png"
+      },
+      {
+        "pagePath": "pages/statistics/index",
+        "text": "健康统计",
+        "iconPath": "static/tab/stats.png",
+        "selectedIconPath": "static/tab/stats-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "static/tab/mine.png",
+        "selectedIconPath": "static/tab/mine-active.png"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "个人健康打卡",
+    "navigationBarBackgroundColor": "#fffefa",
+    "backgroundColor": "#f1f4f0"
+  }
+}
