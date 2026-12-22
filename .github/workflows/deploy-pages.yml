@@ -39,7 +39,7 @@ jobs:
         working-directory: RuoYi-Vue3-master
         env:
           # 前端公开配置，非密钥；优先使用仓库 Variables，未配置时回退到当前临时 HTTPS 隧道
-          VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API || 'https://a06216bddd85e7a4-112-224-201-169.serveousercontent.com' }}
+          VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API || 'https://138e372732ce91.app.lhr.life' }}
         run: npm run build:prod
 
       - name: 安装 app 依赖
@@ -50,7 +50,7 @@ jobs:
         working-directory: health-user-app
         env:
           # 与后端 API 地址共用同一个公开仓库变量
-          VITE_API_BASE: ${{ vars.VITE_APP_BASE_API || 'https://a06216bddd85e7a4-112-224-201-169.serveousercontent.com' }}
+          VITE_API_BASE: ${{ vars.VITE_APP_BASE_API || 'https://138e372732ce91.app.lhr.life' }}
         run: npm run build:h5
 
       - name: 合并 app 到 /sport/app/
