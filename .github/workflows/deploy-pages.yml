@@ -1,11 +1,12 @@
-# 管理端 GitHub Pages 自动构建与部署
-name: 部署管理端到 GitHub Pages
+# 管理端与用户端 H5 的 GitHub Pages 自动构建与部署
+name: 部署前端到 GitHub Pages
 
 on:
   push:
     branches: [master]
     paths:
       - 'RuoYi-Vue3-master/**'
+      - 'health-user-app/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -34,16 +35,34 @@ jobs:
         working-directory: RuoYi-Vue3-master
         run: npm install --no-audit --no-fund
 
-      - name: 生产构建
+      - name: 生产构建管理端
         working-directory: RuoYi-Vue3-master
         env:
           # 前端公开配置，非密钥；在仓库 Settings -> Variables 中配置后生效
           VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API }}
         run: npm run build:prod
 
+      - name: 安装 app 依赖
+        working-directory: health-user-app
+        run: npm install --no-audit --no-fund
+
+      - name: 构建 app H5
+        working-directory: health-user-app
+        env:
+          # 与后端 API 地址共用同一个公开仓库变量
+          VITE_API_BASE: ${{ vars.VITE_APP_BASE_API }}
+        run: npm run build:h5
+
+      - name: 合并 app 到 /sport/app/
+        run: |
+          test -f health-user-app/dist/build/h5/index.html
+          mkdir -p RuoYi-Vue3-master/dist/app
+          cp -R health-user-app/dist/build/h5/. RuoYi-Vue3-master/dist/app/
+
       - name: 检查构建产物
         run: |
           test -f RuoYi-Vue3-master/dist/index.html
+          test -f RuoYi-Vue3-master/dist/app/index.html
           if find RuoYi-Vue3-master/dist \( -name '.env*' -o -name '*.pem' -o -name '*.key' -o -name '*.sql' \) | grep -q .; then
             echo "构建产物中发现疑似敏感文件，终止发布"
             exit 1
