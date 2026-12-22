@@ -1,6 +1,7 @@
 # 本仓库只放行两个前端项目，其余一律忽略
 /*
 !/.gitignore
+!/.github/
 !/README-frontend.md
 !/RuoYi-Vue3-master/
 !/health-user-app/

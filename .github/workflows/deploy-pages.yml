@@ -1,0 +1,70 @@
+name: 部署管理端到 GitHub Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'RuoYi-Vue3-master/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: RuoYi-Vue3-master/package-lock.json
+
+      - name: 安装依赖
+        working-directory: RuoYi-Vue3-master
+        run: npm ci
+
+      - name: 生产构建
+        working-directory: RuoYi-Vue3-master
+        env:
+          # 前端公开配置，非密钥；在仓库 Settings -> Variables 中配置后生效
+          VITE_APP_BASE_API: ${{ vars.VITE_APP_BASE_API }}
+        run: npm run build:prod
+
+      - name: 检查构建产物
+        run: |
+          test -f RuoYi-Vue3-master/dist/index.html
+          if find RuoYi-Vue3-master/dist \( -name '.env*' -o -name '*.pem' -o -name '*.key' -o -name '*.sql' \) | grep -q .; then
+            echo "构建产物中发现疑似敏感文件，终止发布"
+            exit 1
+          fi
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: RuoYi-Vue3-master/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
