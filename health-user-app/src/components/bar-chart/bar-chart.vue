@@ -2,9 +2,12 @@
   <view class="bar-chart">
     <view class="bar-chart__popover" :class="{ 'is-active': selectedItem }">
       <template v-if="selectedItem">
-        <text class="popover__date">{{ selectedItem.date }}</text>
-        <text>运动 {{ selectedItem.value }} {{ unit }}</text>
-        <text v-if="selectedItem.totalDurationMin !== undefined">
+        <view class="popover__main">
+          <text class="popover__value">{{ selectedItem.value }}</text>
+          <text class="popover__unit">{{ unit }}</text>
+        </view>
+        <text class="popover__date">{{ popoverDate }}</text>
+        <text v-if="selectedItem.totalDurationMin !== undefined" class="popover__extra">
           时长 {{ selectedItem.totalDurationMin }} 分钟
         </text>
       </template>
@@ -67,6 +70,12 @@ const normalized = computed(() => props.data.map(item => ({
 })))
 const maxValue = computed(() => Math.max(1, ...normalized.value.map(item => item.value)))
 const selectedItem = computed(() => normalized.value.find(item => item.date === props.selected) || null)
+/** 浮层日期：YYYY-MM-DD → M月D日 */
+const popoverDate = computed(() => {
+  const parts = String(selectedItem.value?.date || '').split('-')
+  if (parts.length !== 3) return selectedItem.value?.date || ''
+  return `${Number(parts[1])}月${Number(parts[2])}日`
+})
 
 function heightOf(value) {
   return `${Math.max(8, Math.round((value / maxValue.value) * 100))}%`
@@ -102,23 +111,45 @@ function onTap(item) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: $space-2xs $space-xs;
   box-sizing: border-box;
   min-height: 72rpx;
   padding: $space-xs $space-sm;
   border-radius: $radius-md;
-  background: $text-1;
-  box-shadow: $shadow-popover;
+  background: $color-tag-bg;
   font-size: $font-cap;
   line-height: 1.4;
-  color: $color-surface;
+  color: $text-3;
   pointer-events: none;
 }
 .bar-chart__popover.is-active {
-  background: $color-primary;
+  background: linear-gradient(135deg, $color-accent-light 0%, $color-accent-deep 100%);
+  box-shadow: $shadow-accent;
+  color: $color-surface;
+}
+.popover__main {
+  display: flex;
+  align-items: baseline;
+}
+.popover__value {
+  font-size: $font-h1;
+  font-weight: 800;
+  line-height: 1.1;
+  font-family: 'DIN Alternate', -apple-system, monospace;
+}
+.popover__unit {
+  margin-left: 4rpx;
+  font-size: $font-sm;
 }
 .popover__date {
   font-weight: 600;
+}
+.popover__extra {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: $font-xs;
+  opacity: 0.9;
 }
 .bar-chart__scroll {
   width: 100%;

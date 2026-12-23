@@ -128,6 +128,35 @@ export function buildHeatmap(items) {
   }
 }
 
+/** 日期加减天数，返回 YYYY-MM-DD */
+export function shiftDate(dateStr, delta) {
+  const [year, month, day] = String(dateStr).split('-').map(Number)
+  const d = new Date(year, month - 1, day + delta)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * 最长连续打卡：传入热力图 items [{date, checkedIn}]，按连续日期段扫描取最长。
+ * 只覆盖接口返回的日期窗口（近一年）。
+ */
+export function calcLongestStreak(items) {
+  const set = new Set((Array.isArray(items) ? items : [])
+    .filter(item => item && item.checkedIn)
+    .map(item => item.date))
+  let best = 0
+  set.forEach(date => {
+    if (set.has(shiftDate(date, -1))) return
+    let len = 1
+    let cursor = date
+    while (set.has(shiftDate(cursor, 1))) {
+      cursor = shiftDate(cursor, 1)
+      len += 1
+    }
+    if (len > best) best = len
+  })
+  return best
+}
+
 /** 数字滚动递增（easeOutCubic），返回清理函数 */
 export function animateNumber(from, to, duration, onUpdate) {
   const startValue = Number(from) || 0

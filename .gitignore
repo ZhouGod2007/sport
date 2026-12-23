@@ -16,6 +16,7 @@ RuoYi-Vue3-master/dist/
 # ---- 小程序额外排除 ----
 health-user-app/node_modules/
 health-user-app/dist/
+health-user-app/backup/
 health-user-app/*.bak-*
 health-user-app/project.private.config.json
 health-user-app/src/pages/login/*.bak-*

@@ -74,6 +74,9 @@
         </view>
       </view>
     </view>
+
+    <!-- 悬浮胶囊底部导航 -->
+    <tab-bar current="record" />
   </view>
 </template>
 
@@ -326,6 +329,7 @@ function handleDelete(row) {
 let firstShow = true
 
 onShow(async () => {
+  uni.hideTabBar({ animation: false, fail: () => {} })
   if (!(await ensureLogin())) return
   loadEntries()
   if (!types.value.length) {
@@ -361,7 +365,7 @@ onPullDownRefresh(async () => {
 
 .page {
   min-height: 100vh;
-  padding: $space-xs 0 calc(#{$space-card} + env(safe-area-inset-bottom));
+  padding: $space-xs 0 calc(#{$space-tabbar} + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, $color-bg-top 0%, $color-bg-bottom 40%);
 }
 

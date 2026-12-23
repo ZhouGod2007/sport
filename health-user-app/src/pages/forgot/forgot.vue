@@ -105,39 +105,42 @@ function backLogin() {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .forgot-page {
   min-height: 100vh;
   padding: 48rpx 40rpx;
   box-sizing: border-box;
-  background: linear-gradient(165deg, #e6f7ef 0%, #f4f7f5 100%);
+  background: linear-gradient(165deg, $color-primary-bg 0%, $color-bg-top 100%);
 }
 .forgot-card {
-  background: #ffffff;
-  border-radius: 24rpx;
+  background: $color-surface;
+  border-radius: $radius-lg;
   padding: 48rpx 36rpx;
-  box-shadow: 0 10rpx 34rpx rgba(38, 48, 62, 0.07);
+  box-shadow: $shadow-card;
 }
 .forgot-icon {
   width: 96rpx;
   height: 96rpx;
   line-height: 96rpx;
   text-align: center;
-  border-radius: 28rpx;
-  background: linear-gradient(145deg, #1fd483, #0faa6a);
-  color: #ffffff;
+  border-radius: $radius-lg;
+  background: $gradient-btn;
+  color: $color-surface;
   font-size: 52rpx;
   font-weight: 700;
-  margin-bottom: 24rpx;
+  margin-bottom: $space-sm;
+  box-shadow: $shadow-btn;
 }
 .forgot-title {
   font-size: 36rpx;
   font-weight: 700;
-  color: #263a3d;
+  color: $text-1;
 }
 .forgot-sub {
   margin-top: 10rpx;
-  color: #8a94a6;
-  font-size: 24rpx;
+  color: $text-3;
+  font-size: $font-cap;
 }
 .option-list {
   margin-top: 36rpx;
@@ -147,7 +150,7 @@ function backLogin() {
   align-items: center;
   gap: 18rpx;
   padding: 26rpx 0;
-  border-bottom: 1rpx solid #edf1ef;
+  border-bottom: 1rpx solid $divider;
 }
 .option-item:last-child {
   border-bottom: none;
@@ -158,13 +161,14 @@ function backLogin() {
   height: 60rpx;
   line-height: 60rpx;
   text-align: center;
-  border-radius: 16rpx;
-  background: #eaf2ed;
-  color: #0f9d62;
+  border-radius: $radius-md;
+  background: $color-primary-bg;
+  color: $color-primary;
   font-size: 26rpx;
   font-weight: 700;
 }
 .option-badge.wx {
+  /* 微信品牌色，例外保留 */
   background: #e7f8ee;
   color: #07c160;
 }
@@ -178,63 +182,65 @@ function backLogin() {
 .option-title {
   font-size: 27rpx;
   font-weight: 600;
-  color: #2b3f3c;
+  color: $text-1;
 }
 .option-hint {
   font-size: 21rpx;
-  color: #9aa5ad;
+  color: $text-3;
   line-height: 1.5;
 }
 .option-arrow {
   flex: none;
   font-size: 36rpx;
-  color: #b7c0bd;
+  color: $text-3;
 }
 .reset-panel {
   padding: 12rpx 0 28rpx;
-  border-bottom: 1rpx solid #edf1ef;
+  border-bottom: 1rpx solid $divider;
 }
 .field-label {
   margin: 18rpx 0 10rpx;
-  color: #4a5568;
-  font-size: 24rpx;
+  color: $text-2;
+  font-size: $font-cap;
 }
 .field-input {
   height: 82rpx;
   padding: 0 22rpx;
-  border-radius: 14rpx;
-  background: #f4f6f9;
+  border-radius: $radius-md;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
   font-size: 27rpx;
+  color: $text-1;
 }
 .reset-panel .wd-button {
   margin-top: 26rpx;
 }
 .tip-card {
-  margin-top: 24rpx;
-  padding: 24rpx;
-  border-radius: 18rpx;
-  background: #f4f8f5;
+  margin-top: $space-sm;
+  padding: $space-sm;
+  border-radius: $radius-md;
+  background: $color-primary-bg;
   display: flex;
   flex-direction: column;
   gap: 10rpx;
 }
 .tip-title {
-  font-size: 24rpx;
+  font-size: $font-cap;
   font-weight: 600;
-  color: #0f9d62;
+  color: $color-primary;
 }
 .tip-text {
-  font-size: 22rpx;
-  color: #6f8c80;
+  font-size: $font-sm;
+  color: $text-2;
   line-height: 1.6;
 }
 .back-login {
   margin-top: 36rpx;
-  padding: 24rpx 0;
+  padding: $space-sm 0;
   text-align: center;
-  border-radius: 18rpx;
-  border: 1rpx solid #e5ebe6;
-  color: #0f9d62;
+  border-radius: $radius-md;
+  border: 1rpx solid $divider;
+  color: $color-primary;
   font-size: 26rpx;
   font-weight: 600;
 }

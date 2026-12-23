@@ -9,7 +9,9 @@
     {
       "path": "pages/checkin/index",
       "style": {
-        "navigationBarTitleText": "今日打卡"
+        "navigationStyle": "custom",
+        "navigationBarTextStyle": "black",
+        "backgroundColor": "#E3F0E7"
       }
     },
     {
@@ -139,10 +141,10 @@
     }
   ],
   "tabBar": {
-    "color": "#8a94a6",
+    "color": "#9AA8A1",
     "selectedColor": "#3A8F68",
-    "backgroundColor": "#fffefa",
-    "borderStyle": "black",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/checkin/index",
@@ -173,7 +175,7 @@
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "个人健康打卡",
-    "navigationBarBackgroundColor": "#fffefa",
-    "backgroundColor": "#f1f4f0"
+    "navigationBarBackgroundColor": "#F7FBF9",
+    "backgroundColor": "#F7FBF9"
   }
 }

@@ -1,5 +1,6 @@
 <template>
   <view class="achievement-page">
+    <view class="page-glow"></view>
     <view class="page-intro">坚持打卡、运动和完成目标，逐步点亮属于你的健康勋章。</view>
 
     <view v-if="loading" class="state-card">成就加载中…</view>
@@ -7,7 +8,8 @@
       <text>{{ errorMessage }}</text>
       <text class="retry" @tap="loadAchievements">重试</text>
     </view>
-    <template v-else-if="overview">
+    <view v-else-if="!overview" class="state-card">暂无成就数据，稍后再来看看</view>
+    <template v-else>
       <view class="overview-card glass-card">
         <view class="overview-head">
           <view>
@@ -39,7 +41,7 @@
         <view class="overall-progress">
           <view class="overall-progress-head">
             <text>成就收集进度</text>
-            <text>{{ overview.totalPoints }} 积分</text>
+            <text class="overall-points"><text class="overall-points__num">{{ overview.totalPoints }}</text> 积分</text>
           </view>
           <view class="progress-track">
             <view class="progress-fill" :style="{ width: `${overview.completionPercent}%` }"></view>
@@ -53,7 +55,8 @@
         <view class="list-count">{{ overview.totalAchievements }} 个成就</view>
       </view>
 
-      <view class="achievement-list">
+      <view v-if="!overview.achievements || !overview.achievements.length" class="state-card">管理员还没有配置成就，先去打卡吧</view>
+      <view v-else class="achievement-list">
         <view
           v-for="item in overview.achievements"
           :key="item.code"
@@ -68,10 +71,14 @@
             </view>
             <view class="achievement-desc">{{ item.description }}</view>
             <view class="item-progress-track">
-              <view class="item-progress-fill" :class="{ complete: item.unlocked }" :style="{ width: `${item.progressPercent}%` }"></view>
+              <view
+                class="item-progress-fill"
+                :class="{ complete: item.unlocked }"
+                :style="{ width: `${item.unlocked ? 100 : item.progressPercent}%` }"
+              ></view>
             </view>
             <view class="item-foot">
-              <text>{{ item.unlocked ? `已于 ${formatUnlockedAt(item.unlockedAt)} 解锁` : `${item.currentValue}/${item.targetValue}` }}</text>
+              <text :class="{ 'item-status--done': item.unlocked }">{{ item.unlocked ? `✓ 已于 ${formatUnlockedAt(item.unlockedAt)} 解锁` : `进度 ${item.currentValue}/${item.targetValue}` }}</text>
               <text class="item-points">🎁 {{ item.points }} 分</text>
             </view>
           </view>
@@ -124,30 +131,45 @@ onShow(async () => {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .achievement-page {
+  position: relative;
   min-height: 100vh;
-  padding: 24rpx;
+  padding: $space-sm $space-page $space-module;
   box-sizing: border-box;
-  background: linear-gradient(180deg, #edf9f4 0, #f4f6f9 500rpx);
+  overflow: hidden;
+  background: linear-gradient(180deg, $color-primary-bg 0%, $color-bg-top 30%, $color-bg-bottom 100%);
+}
+.page-glow {
+  position: absolute;
+  top: -220rpx;
+  right: -180rpx;
+  width: 600rpx;
+  height: 600rpx;
+  border-radius: $radius-round;
+  background: radial-gradient(circle, rgba(92, 179, 137, 0.2) 0%, transparent 68%);
+  pointer-events: none;
 }
 
 .page-intro {
-  margin: 4rpx 6rpx 22rpx;
-  color: #657386;
-  font-size: 24rpx;
+  position: relative;
+  margin: 4rpx 0 $space-sm;
+  color: $text-2;
+  font-size: $font-cap;
   line-height: 1.6;
 }
 
 .glass-card {
-  border: 1rpx solid rgba(255, 255, 255, 0.9);
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 12rpx 32rpx rgba(31, 65, 53, 0.07);
+  border: none;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
 }
 
 .overview-card {
   padding: 30rpx 28rpx 26rpx;
-  background: linear-gradient(135deg, rgba(226, 249, 239, 0.96), rgba(255, 255, 255, 0.96) 74%);
+  background: linear-gradient(135deg, $color-primary-bg, $color-surface 74%);
 }
 
 .overview-head {
@@ -157,22 +179,22 @@ onShow(async () => {
 }
 
 .overview-title {
-  color: #203b32;
+  color: $text-1;
   font-size: 36rpx;
   font-weight: 700;
 }
 
 .overview-sub {
   margin-top: 8rpx;
-  color: #718176;
-  font-size: 24rpx;
+  color: $text-2;
+  font-size: $font-cap;
 }
 
 .trophy {
   width: 76rpx;
   height: 76rpx;
-  border-radius: 50%;
-  background: rgba(23, 185, 120, 0.12);
+  border-radius: $radius-round;
+  background: $color-primary-soft;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -182,40 +204,60 @@ onShow(async () => {
 .overview-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10rpx;
-  margin-top: 32rpx;
+  margin-top: $space-card;
+  padding: $space-xs 0;
+  border-radius: $radius-md;
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .overview-stat {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: $space-2xs;
+}
+
+.overview-stat + .overview-stat::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8rpx;
+  bottom: 8rpx;
+  width: 2rpx;
+  background: $divider;
 }
 
 .stat-number {
-  color: #4e79d9;
-  font-size: 40rpx;
+  color: $color-primary;
+  font-size: $font-num-md;
   font-weight: 700;
 }
 
 .stat-label {
-  color: #606c7a;
-  font-size: 22rpx;
+  color: $text-2;
+  font-size: $font-sm;
 }
 
 .overall-progress {
   margin-top: 30rpx;
-  padding-top: 24rpx;
-  border-top: 1rpx solid rgba(97, 134, 117, 0.16);
+  padding-top: $space-sm;
+  border-top: 1rpx solid $divider;
 }
 
 .overall-progress-head {
   display: flex;
   justify-content: space-between;
-  color: #536458;
-  font-size: 24rpx;
+  color: $text-2;
+  font-size: $font-cap;
+}
+.overall-points { color: $text-1; font-weight: 600; }
+.overall-points__num {
+  margin-right: 4rpx;
+  color: $color-accent-deep;
+  font-size: $font-h2;
+  font-family: 'DIN Alternate', -apple-system, monospace;
 }
 
 .progress-track,
@@ -223,38 +265,40 @@ onShow(async () => {
   overflow: hidden;
   height: 12rpx;
   margin-top: 14rpx;
-  border-radius: 999rpx;
-  background: #e9edf0;
+  border-radius: $radius-pill;
+  background: $color-primary-soft;
 }
 
 .progress-fill,
 .item-progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #43e695, #17b978);
+  background: linear-gradient(90deg, $color-primary-light, $color-primary);
   transition: width 0.35s ease;
 }
 
 .points-note {
   margin-top: 12rpx;
-  color: #909aa6;
+  color: $text-3;
   font-size: 21rpx;
 }
 
 .list-heading {
-  margin: 32rpx 4rpx 16rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: $space-card 4rpx $space-xs;
 }
 
 .list-title {
-  color: #24313f;
+  color: $text-1;
   font-size: 34rpx;
   font-weight: 700;
 }
 
 .list-count {
-  margin-top: 8rpx;
-  color: #748092;
-  font-size: 24rpx;
+  color: $text-3;
+  font-size: $font-cap;
 }
 
 .achievement-list {
@@ -273,8 +317,8 @@ onShow(async () => {
 }
 
 .achievement-card.unlocked {
-  border-color: rgba(23, 185, 120, 0.32);
-  background: linear-gradient(125deg, rgba(240, 255, 247, 0.98), rgba(255, 255, 255, 0.96));
+  border: 1rpx solid $color-primary-border;
+  background: linear-gradient(125deg, $color-primary-bg, $color-surface);
 }
 
 .badge-icon {
@@ -282,7 +326,7 @@ onShow(async () => {
   width: 76rpx;
   height: 76rpx;
   border-radius: 22rpx;
-  background: #eef8f2;
+  background: $color-primary-bg;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -307,31 +351,34 @@ onShow(async () => {
 }
 
 .achievement-name {
-  color: #394555;
+  color: $text-1;
   font-size: 29rpx;
   font-weight: 650;
 }
 
 .unlocked .achievement-name {
-  color: #176b4b;
+  color: $color-primary;
 }
 
 .level-badge {
   flex: none;
-  padding: 6rpx 13rpx;
-  border-radius: 12rpx;
-  color: #fff;
-  font-size: 20rpx;
+  min-width: 76rpx;
+  box-sizing: border-box;
+  padding: 6rpx 14rpx;
+  border-radius: $radius-pill;
+  text-align: center;
+  font-size: $font-xs;
+  font-weight: 600;
 }
 
-.level-easy { background: #81bf8b; }
-.level-medium { background: #efae5d; }
-.level-hard { background: #e98178; }
-.level-legend { background: #e6bd4d; }
+.level-easy { background: $color-primary-bg; color: $color-primary; }
+.level-medium { background: rgba(245, 163, 92, 0.16); color: $color-accent-deep; }
+.level-hard { background: $danger-bg; color: $danger-confirm; }
+.level-legend { background: $color-accent-deep; color: $color-surface; }
 
 .achievement-desc {
   margin-top: 8rpx;
-  color: #7d8896;
+  color: $text-3;
   font-size: 23rpx;
 }
 
@@ -341,11 +388,18 @@ onShow(async () => {
 }
 
 .item-progress-fill {
-  background: linear-gradient(90deg, #a8d9f0, #8296e8);
+  background: linear-gradient(90deg, $color-primary-light, $color-primary);
+  transform-origin: left center;
+  animation: progressGrow 0.8s cubic-bezier(0.25, 0.8, 0.4, 1) backwards;
 }
 
 .item-progress-fill.complete {
-  background: linear-gradient(90deg, #43e695, #17b978);
+  background: linear-gradient(90deg, $color-accent-light, $color-accent-deep);
+}
+
+@keyframes progressGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .item-foot {
@@ -354,20 +408,25 @@ onShow(async () => {
   justify-content: space-between;
   gap: 10rpx;
   margin-top: 13rpx;
-  color: #929ba6;
+  color: $text-3;
   font-size: 21rpx;
+}
+
+.item-status--done {
+  color: $color-primary;
+  font-weight: 600;
 }
 
 .item-points {
   flex: none;
-  color: #7188d6;
+  color: $color-accent-deep;
 }
 
 .state-card {
   padding: 36rpx 28rpx;
-  border-radius: 20rpx;
-  background: rgba(255, 255, 255, 0.9);
-  color: #718092;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  color: $text-3;
   font-size: 26rpx;
   text-align: center;
 }
@@ -376,11 +435,11 @@ onShow(async () => {
   display: flex;
   justify-content: center;
   gap: 20rpx;
-  color: #d94848;
+  color: $color-error;
 }
 
 .retry {
-  color: #17b978;
+  color: $color-primary;
   font-weight: 600;
 }
 </style>

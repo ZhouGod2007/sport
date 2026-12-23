@@ -78,78 +78,80 @@ onLoad(async options => {
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .page {
-  padding: 24rpx;
+  padding: $space-sm $space-page;
 }
 .page-sub {
   margin-bottom: 20rpx;
-  font-size: 24rpx;
-  color: #8a94a6;
+  font-size: $font-cap;
+  color: $text-3;
   line-height: 1.6;
 }
 .error-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-bottom: 20rpx;
-  padding: 20rpx 24rpx;
-  border-radius: 16rpx;
-  background: #fef0f0;
+  padding: 20rpx $space-sm;
+  border-radius: $radius-md;
+  background: $color-error-bg;
 }
 .error-text {
   flex: 1;
   font-size: 26rpx;
-  color: #f56c6c;
+  color: $color-error;
 }
 .error-retry {
   flex: none;
-  padding: 8rpx 24rpx;
-  border-radius: 999rpx;
-  border: 1rpx solid #f56c6c;
-  font-size: 24rpx;
-  color: #f56c6c;
+  padding: $space-2xs $space-sm;
+  border-radius: $radius-pill;
+  border: 1rpx solid $color-error;
+  font-size: $font-cap;
+  color: $color-error;
 }
 .loading-tip {
   padding: 60rpx 0;
   text-align: center;
   font-size: 26rpx;
-  color: #8a94a6;
+  color: $text-3;
 }
 .detail-card {
-  padding: 28rpx;
+  padding: $space-card;
 }
 .detail-head {
   padding-bottom: 20rpx;
-  margin-bottom: 24rpx;
-  border-bottom: 1rpx solid #e6ebf1;
+  margin-bottom: $space-sm;
+  border-bottom: 1rpx solid $divider;
 }
 .detail-title {
-  margin-bottom: 16rpx;
+  margin-bottom: $space-xs;
   font-size: 38rpx;
   font-weight: 650;
-  color: #1f2d3d;
+  color: $text-1;
   line-height: 1.4;
 }
 .detail-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16rpx;
-  font-size: 24rpx;
-  color: #8a94a6;
+  gap: $space-xs;
+  font-size: $font-cap;
+  color: $text-3;
 }
 .detail-type {
-  padding: 4rpx 16rpx;
-  border-radius: 999rpx;
-  background: #e8f8f0;
-  color: #0b8f5c;
+  padding: 4rpx $space-xs;
+  border-radius: $radius-pill;
+  background: $color-primary-bg;
+  color: $color-primary;
 }
 .detail-content {
   font-size: 28rpx;
-  line-height: 1.85;
-  color: #1f2d3d;
+  line-height: 1.7;
+  color: $text-1;
   word-break: break-all;
 }
 </style>

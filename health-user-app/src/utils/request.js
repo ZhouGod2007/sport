@@ -41,8 +41,9 @@ function redirectToLogin() {
 }
 
 export default function request(options) {
-  // 网络层偶发断连（如 TLS 握手被重置）时自动重试，业务错误不重试
-  const maxRetry = options.retry ?? 2
+  // 仅对幂等的 GET/HEAD 请求自动重试，避免 POST/PUT 写操作响应超时时重复提交
+  const method = (options.method || 'get').toUpperCase()
+  const maxRetry = options.retry ?? (method === 'GET' || method === 'HEAD' ? 2 : 0)
   return new Promise((resolve, reject) => {
     const token = getToken()
     const header = { ...(options.header || {}) }
@@ -52,7 +53,7 @@ export default function request(options) {
     const attempt = (left) => {
       uni.request({
         url: BASE_URL + options.url,
-        method: (options.method || 'get').toUpperCase(),
+        method,
         data: options.data ?? options.params,
         header,
         timeout: 15000,

@@ -1,35 +1,62 @@
 <template>
-  <view class="checkin-page">
+  <view class="checkin-page" :style="{ paddingTop: navPad + 'px' }">
+    <!-- 顶部柔光装饰 -->
+    <view class="page-glow"></view>
+
     <view v-if="errorMessage" class="error-bar">
       <text class="error-text">{{ errorMessage }}</text>
       <text class="error-retry" @click="loadToday">重试</text>
     </view>
 
-    <!-- 顶部信息头卡：渐变 + 柔光 + 暖橘标签 + 三栏无竖线数据 -->
-    <checkin-header
-      :greeting="headerGreeting"
-      :date-text="heroDate"
-      :status-text="statusText"
-      :today-count="today.checkinCountToday || 0"
-      :enabled="today.enabled"
-      :stats="statsOverview"
-      @calendar="goHistory"
-      @select="onHeaderSelect"
-    />
-
-    <!-- 今日寄语：复用 data/dailyQuotes.js 按日轮换 -->
-    <view class="section section--motto">
-      <motto-card :text="dailyQuote" />
-    </view>
-
-    <view v-if="loading && !today.date" class="card loading-card section section--card">
+    <view v-if="loading && !today.date" class="card loading-card">
       <view class="loading-spinner"></view>
       <text>正在加载今日状态…</text>
     </view>
 
     <block v-else>
-      <!-- 核心操作区：七态圆形按钮 + 反馈 + 运动任务卡 -->
+      <!-- Hero：手写体问候大标题 + 日期 + 窗边女孩水彩插画 -->
+      <view class="hero section section--hero">
+        <image class="hero-illustration" src="/static/illustrations/checkin-hero.png" mode="aspectFit" />
+        <view class="hero-copy">
+          <view class="hero-title hand">{{ heroLine1 }}<text class="hero-sun">☀️</text></view>
+          <view class="hero-title hand">今天也值得记录</view>
+          <view class="hero-date">{{ heroDate }}</view>
+        </view>
+      </view>
+
+      <!-- 连续打卡卡：深绿渐变 + 橙色大数字 + 右下角绿叶 -->
+      <view class="streak-card section section--streak">
+        <image class="streak-leaves" src="/static/illustrations/streak-leaves.png" mode="aspectFit" />
+        <view class="streak-arc"></view>
+        <view class="streak-main">
+          <view class="streak-icon">
+            <image class="streak-leaf" src="/static/illustrations/login-leaf.png" mode="aspectFit" />
+          </view>
+          <view class="streak-body">
+            <text class="streak-label">连续打卡</text>
+            <view class="streak-num">
+              <text class="streak-num__value">{{ display.streak }}</text>
+              <text class="streak-num__unit">天</text>
+            </view>
+          </view>
+          <view v-if="today.checkinCountToday > 0" class="streak-tag">今日已打卡 {{ today.checkinCountToday }} 次</view>
+          <view v-else-if="!today.enabled" class="streak-tag streak-tag--orange">打卡已暂停</view>
+        </view>
+        <text class="streak-sub">坚持记录，遇见更好的自己</text>
+      </view>
+
+      <!-- 今日心情打卡主卡：顶部页签 + 玻璃绿球按钮 + 漂浮气泡 + 心情胶囊 -->
       <view class="card checkin-card section section--card">
+        <view class="checkin-tab">
+          <text class="checkin-tab__icon">📅</text>
+          <text class="checkin-tab__text">今日心情打卡</text>
+        </view>
+
+        <view class="checkin-card__head">
+          <view class="checkin-card__title hand">记录此刻的你 🌿</view>
+          <view class="checkin-card__desc">简单打卡，守护更好的自己</view>
+        </view>
+
         <!-- 打卡已关闭 -->
         <view v-if="!today.enabled" class="closed-state">
           <view class="closed-icon">暂停</view>
@@ -38,6 +65,12 @@
         </view>
 
         <view v-else class="checkin-stage">
+          <!-- 四枚漂浮气泡：绿心 / 暖阳 / 蓝叶 / 嫩芽 -->
+          <view class="stage-bubble stage-bubble--heart">💚</view>
+          <view class="stage-bubble stage-bubble--sun">☀️</view>
+          <view class="stage-bubble stage-bubble--leaf">🍃</view>
+          <view class="stage-bubble stage-bubble--sprout">🌱</view>
+
           <checkin-button
             :state="punchState"
             :countdown="workoutCountdown"
@@ -48,6 +81,11 @@
 
           <view v-if="checkinFeedback" class="checkin-feedback">{{ checkinFeedback }}</view>
           <view v-if="lastSessionNote" class="last-exercise-note">{{ lastSessionNote }}</view>
+
+          <!-- 我此刻的心情 -->
+          <view class="mood-block">
+            <mood-tags label="我此刻的心情是 💗🌿" required :options="moods" :value="mood" :disabled="submitting" @change="onMoodChange" />
+          </view>
 
           <!-- 运动任务设置 / 状态区 -->
           <view v-if="taskExpanded || workoutActive || exerciseCompleted || workoutNeedsSave" class="workout-task-card">
@@ -157,11 +195,53 @@
         </view>
       </view>
 
-      <!-- 心绪 + 感悟：独立白卡（打卡关闭时不显示，与原行为一致） -->
+      <!-- 今日寄语：水彩横幅（左书本右花丛）+ 手写体两行寄语 -->
+      <view class="quote-card section section--quote">
+        <image class="quote-banner" src="/static/illustrations/quote-banner.png" mode="aspectFill" />
+        <view class="quote-copy">
+          <text class="quote-line hand">每一天记录，</text>
+          <text class="quote-line hand">都是给未来自己的礼物</text>
+          <view class="quote-underline"></view>
+        </view>
+      </view>
+
+      <!-- 四格数据条：图标 + 大数字 -->
+      <view class="card data-bar section section--data">
+        <view class="data-item">
+          <view class="data-head">
+            <view class="data-icon">👟</view>
+            <text class="data-label">今日运动</text>
+          </view>
+          <view class="data-value"><text class="data-num">{{ todayExerciseMin }}</text><text class="data-unit">分钟</text></view>
+        </view>
+        <view class="data-item">
+          <view class="data-head">
+            <view class="data-icon">📅</view>
+            <text class="data-label">今日打卡</text>
+          </view>
+          <view class="data-value"><text class="data-num">{{ today.checkinCountToday || 0 }}</text><text class="data-unit">次</text></view>
+        </view>
+        <view class="data-item">
+          <view class="data-head">
+            <view class="data-icon">🏆</view>
+            <text class="data-label">累计打卡</text>
+          </view>
+          <view class="data-value"><text class="data-num">{{ display.total }}</text><text class="data-unit">天</text></view>
+        </view>
+        <view class="data-item">
+          <view class="data-head">
+            <view class="data-icon">💗</view>
+            <text class="data-label">当前心绪</text>
+          </view>
+          <view class="data-value">
+            <text class="data-num data-num--text" :class="{ 'data-num--empty': currentMoodText === '—', hand: currentMoodText !== '—' }">{{ currentMoodText }}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 今日感悟：独立白卡（打卡关闭时不显示，与原行为一致） -->
       <view v-if="today.enabled" class="form-card section section--form">
-        <mood-tags :options="moods" :value="mood" :disabled="submitting" @change="onMoodChange" />
-        <view class="form-divider"></view>
-        <view class="feel-label">修行感悟<text class="optional">（选填）</text></view>
+        <view class="feel-label">✍️ 今日感悟<text class="optional">（选填）</text></view>
         <textarea
           v-model="reflection"
           class="feel-input"
@@ -180,26 +260,38 @@
     <view class="section section--entry">
       <record-entry :extra="monthDaysText" @go="goHistory" />
     </view>
+
+    <!-- 打卡成功仪式感：彩屑爆发 + 成就解锁庆祝弹窗 -->
+    <confetti-burst :active="showConfetti" />
+    <achievement-unlock
+      v-if="showUnlock"
+      :items="unlockedNew"
+      @close="showUnlock = false"
+      @view="goAchievements"
+    />
+
+    <!-- 悬浮胶囊底部导航 -->
+    <tab-bar current="checkin" />
   </view>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { addCheckin, getCheckinHistory, getTodayCheckin } from '@/api/checkin'
 import { addCustomExerciseType, addExerciseRecord, getExerciseRecords, getExerciseTypes } from '@/api/exercise'
-import { getStatisticsOverview } from '@/api/statistics'
+import { getStatisticsOverview, getAchievements } from '@/api/statistics'
 import { todayStr } from '@/utils/date'
 import { ensureLogin } from '@/utils/guard'
-import { useUserStore } from '@/stores/user'
-import { quoteForDate } from '@/data/dailyQuotes'
 
 const WEEK_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
-const moods = ['清静', '平和', '精进', '元气', '疲惫']
+/* 自定义导航：内容从状态栏 + 胶囊高度之下开始，插画可上探到胶囊行（与效果图一致） */
+const sysInfo = uni.getSystemInfoSync()
+const navPad = (sysInfo.statusBarHeight || 20) + 40
+const moods = ['平静', '开心', '疲惫', '焦虑', '很棒']
 const LAST_CONFIG_KEY = 'health_last_workout_config'
 const MONTH_PAGE_SIZE = 100
 
-const userStore = useUserStore()
 const loading = ref(false)
 const errorMessage = ref('')
 const submitting = ref(false)
@@ -227,9 +319,80 @@ const checkinFeedback = ref('')
 const taskExpanded = ref(false)
 const showRipple = ref(false)
 const monthDays = ref(0)
+const showConfetti = ref(false)
+const showUnlock = ref(false)
+const unlockedNew = ref([])
 let workoutTicker = null
 
-const dailyQuote = computed(() => quoteForDate(today.date))
+/* ===== 数字滚动：值增长时 600ms 缓动滚上去，回落/首次赋值直接落值 ===== */
+const display = reactive({ streak: 0, total: 0, duration: 0 })
+
+function animateNumber(key, target) {
+  const from = Number(display[key]) || 0
+  const to = Number(target) || 0
+  if (to <= from) {
+    display[key] = to
+    return
+  }
+  const startTime = Date.now()
+  const timer = setInterval(() => {
+    const progress = Math.min(1, (Date.now() - startTime) / 600)
+    const eased = 1 - Math.pow(1 - progress, 3)
+    display[key] = Math.round(from + (to - from) * eased)
+    if (progress >= 1) clearInterval(timer)
+  }, 32)
+}
+
+watch(() => statsOverview.currentStreakDays, value => animateNumber('streak', value), { immediate: true })
+watch(() => statsOverview.totalCheckinDays, value => animateNumber('total', value), { immediate: true })
+watch(() => statsOverview.totalDurationMin, value => animateNumber('duration', value), { immediate: true })
+
+/* ===== 成就解锁检测：本地快照对比，纯前端实现，不依赖后端推送 ===== */
+const SEEN_ACHIEVEMENTS_KEY = 'health_seen_achievements'
+
+function readSeenAchievements() {
+  try {
+    const seen = uni.getStorageSync(SEEN_ACHIEVEMENTS_KEY)
+    return Array.isArray(seen) ? seen : null
+  } catch (error) {
+    return null
+  }
+}
+
+// 首次进入：静默记录已解锁成就快照，不弹窗
+async function initSeenAchievements() {
+  if (readSeenAchievements()) return
+  try {
+    const result = await getAchievements()
+    const list = result.data?.achievements || []
+    uni.setStorageSync(SEEN_ACHIEVEMENTS_KEY, list.filter(item => item.unlocked).map(item => item.code))
+  } catch (error) {
+    // 失败不影响打卡流程，下次进入再试
+  }
+}
+
+// 打卡成功后：对比快照，有新解锁则弹庆祝弹窗并刷新快照
+async function refreshAchievementUnlocks() {
+  try {
+    const result = await getAchievements()
+    const list = result.data?.achievements || []
+    const seen = readSeenAchievements() || []
+    const fresh = list.filter(item => item.unlocked && !seen.includes(item.code))
+    uni.setStorageSync(SEEN_ACHIEVEMENTS_KEY, list.filter(item => item.unlocked).map(item => item.code))
+    if (fresh.length) {
+      unlockedNew.value = fresh
+      showUnlock.value = true
+    }
+  } catch (error) {
+    // 失败不影响打卡流程
+  }
+}
+
+function goAchievements() {
+  showUnlock.value = false
+  uni.navigateTo({ url: '/pages/achievements/achievements' })
+}
+
 const durationValue = computed(() => {
   const n = Number(workoutDuration.value)
   return Number.isFinite(n) ? n : 1
@@ -255,7 +418,14 @@ const lastSessionNote = computed(() => {
 })
 const monthDaysText = computed(() => (monthDays.value > 0 ? `本月 ${monthDays.value} 天` : ''))
 
-// 圆形主按钮七态：idle 去设置运动 / setup 开始运动 / running 倒计时 / paused 已暂停 / ready 立即打卡 / saving 保存中 / submitting 打卡中
+/* 四格数据条：今日运动分钟 / 当前心绪 + 迷你进度条 */
+const todayExerciseMin = computed(() => {
+  if (exerciseCompleted.value) return Number(exerciseCompleted.value.durationMin) || 0
+  return Number(today.record?.exerciseDurationMin) || 0
+})
+const currentMoodText = computed(() => mood.value || today.record?.mood || '—')
+
+/* 圆形主按钮七态：idle 去设置运动 / setup 开始运动 / running 倒计时 / paused 已暂停 / ready 立即打卡 / saving 保存中 / submitting 打卡中 */
 const punchState = computed(() => {
   if (submitting.value) return 'submitting'
   if (workoutFinishing.value) return 'saving'
@@ -289,13 +459,7 @@ const greeting = computed(() => {
   if (hour < 18) return '下午好'
   return '晚上好'
 })
-// 昵称若是纯数字/默认值（如“1”），显示更友好的称呼
-const displayName = computed(() => {
-  const name = String(userStore.nickname || '').trim()
-  if (!name || /^\d+$/.test(name) || name === '用户') return '同学'
-  return name.length > 8 ? `${name.slice(0, 8)}…` : name
-})
-const headerGreeting = computed(() => `${greeting.value}，${displayName.value}`)
+const heroLine1 = computed(() => `${greeting.value}，`)
 function parseDate(value) {
   if (!value) return null
   const [year, month, day] = value.split('-').map(Number)
@@ -304,12 +468,7 @@ function parseDate(value) {
 const heroDate = computed(() => {
   const date = parseDate(today.date)
   if (!date) return '正在获取日期…'
-  return `${date.getMonth() + 1}月${date.getDate()}日 · ${WEEK_NAMES[date.getDay()]}`
-})
-const statusText = computed(() => {
-  if (!today.date) return '正在加载'
-  if (today.checkinCountToday > 0) return `今日已打卡 ${today.checkinCountToday} 次`
-  return exerciseCompleted.value ? '运动已完成，可以打卡' : '今天也要动起来'
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${WEEK_NAMES[date.getDay()]}`
 })
 const taskStatusLabel = computed(() => {
   if (exerciseCompleted.value) return '已完成'
@@ -614,17 +773,20 @@ async function submitCheckin() {
       : `今天第${checkinNumber}次打卡，真棒！`
     exerciseCompleted.value = null
     taskExpanded.value = false
-    // 打卡成功仪式感：光圈扩散 + 轻震动（H5 等不支持环境静默跳过）
+    // 打卡成功仪式感：光圈扩散 + 彩屑爆发 + 轻震动（H5 等不支持环境静默跳过）
     showRipple.value = true
+    showConfetti.value = true
     try {
       uni.vibrateShort({ type: 'medium' })
     } catch (error) {
       // 不支持振动的平台忽略
     }
     setTimeout(() => { showRipple.value = false }, 800)
+    setTimeout(() => { showConfetti.value = false }, 1500)
     uni.showToast({ title: '打卡成功', icon: 'success' })
     await Promise.all([loadToday(), loadOverview(), loadMonthDays()])
     await loadCompletedWorkout()
+    refreshAchievementUnlocks()
   } catch (error) {
     // 失败提示由请求层给出
   } finally {
@@ -635,22 +797,14 @@ async function submitCheckin() {
 function goHistory() {
   uni.navigateTo({ url: '/pages/history/history' })
 }
-function goPage(url) {
-  uni.switchTab({ url })
-}
-function onHeaderSelect(kind) {
-  if (kind === 'statistics') {
-    goPage('/pages/statistics/index')
-  } else {
-    goHistory()
-  }
-}
 
 onShow(async () => {
+  uni.hideTabBar({ animation: false, fail: () => {} })
   if (await ensureLogin()) {
     await loadToday()
     await Promise.all([loadExerciseTypes(), loadCompletedWorkout(), loadOverview(), loadMonthDays()])
     if (workoutActive.value) startWorkoutTicker()
+    initSeenAchievements()
   }
 })
 
@@ -661,13 +815,33 @@ onHide(() => clearWorkoutTicker())
 @import '@/styles/tokens.scss';
 
 .checkin-page {
+  position: relative;
   min-height: 100vh;
   box-sizing: border-box;
+  overflow: hidden;
   padding: $space-xs $space-page calc(#{$space-tabbar} + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, $color-bg-top 0%, $color-bg-bottom 100%);
+  background: linear-gradient(180deg, #E3F0E7 0%, $color-bg-top 34%, $color-bg-bottom 100%);
+}
+
+/* 手写体（楷体字族，设备无楷体时回退衬线） */
+.hand {
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'STSong', serif;
+}
+
+/* 顶部右上柔光 */
+.page-glow {
+  position: absolute;
+  top: -200rpx;
+  right: -160rpx;
+  width: 620rpx;
+  height: 620rpx;
+  border-radius: $radius-round;
+  background: radial-gradient(circle, rgba(92, 179, 137, 0.2) 0%, transparent 68%);
+  pointer-events: none;
 }
 
 .error-bar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -688,11 +862,14 @@ onHide(() => clearWorkoutTicker())
 }
 
 /* 模块入场：仅 transform/opacity，逐级 delay */
-.section { margin-top: $space-module; animation: sectionIn 0.5s ease backwards; }
-.section--motto { animation-delay: 0.1s; }
-.section--card { animation-delay: 0.16s; }
-.section--form { animation-delay: 0.2s; }
-.section--entry { animation-delay: 0.26s; }
+.section { animation: sectionIn 0.5s ease backwards; }
+.section--hero { animation-delay: 0.02s; }
+.section--streak { animation-delay: 0.08s; }
+.section--card { animation-delay: 0.14s; }
+.section--quote { animation-delay: 0.2s; }
+.section--data { animation-delay: 0.26s; }
+.section--form { animation-delay: 0.3s; }
+.section--entry { animation-delay: 0.34s; }
 @keyframes sectionIn {
   from { opacity: 0; transform: translateY(24rpx); }
   to { opacity: 1; transform: translateY(0); }
@@ -722,28 +899,194 @@ onHide(() => clearWorkoutTicker())
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.checkin-card { padding: $space-card; }
-.closed-state { text-align: center; padding: $space-module $space-xs; }
-.closed-icon {
-  display: inline-flex;
+/* ===== Hero：手写体两行大标题 + 日期 + 窗边女孩插画 ===== */
+.hero {
+  position: relative;
+  padding: 16rpx 0 24rpx;
+}
+.hero-illustration {
+  position: absolute;
+  right: -12rpx;
+  top: -90rpx;
+  width: 440rpx;
+  height: 440rpx;
+  pointer-events: none;
+}
+.hero-copy { position: relative; z-index: 1; max-width: 420rpx; }
+.hero-title {
+  font-size: 58rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 1rpx;
+  color: #2C5F45;
+}
+.hero-sun { margin-left: 8rpx; font-size: 44rpx; }
+.hero-date {
+  margin-top: $space-xs;
+  font-size: $font-cap;
+  color: $text-2;
+  letter-spacing: 2rpx;
+}
+
+/* ===== 连续打卡卡：深绿渐变 + 橙色大数字 + 绿叶装饰 ===== */
+.streak-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: $space-xs;
+  padding: $space-card $space-sm 88rpx;
+  border-radius: $radius-lg;
+  background: linear-gradient(135deg, #3E8A63 0%, #2C6B50 55%, #24583F 100%);
+  box-shadow: $shadow-header;
+  color: $color-surface;
+}
+.streak-leaves {
+  position: absolute;
+  right: -30rpx;
+  bottom: -40rpx;
+  width: 320rpx;
+  height: 320rpx;
+  opacity: 0.95;
+  pointer-events: none;
+}
+.streak-arc {
+  position: absolute;
+  right: 60rpx;
+  bottom: -220rpx;
+  width: 480rpx;
+  height: 480rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+.streak-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+}
+.streak-icon {
+  flex: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 84rpx;
-  height: 84rpx;
-  padding: 0 $space-xs;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: $radius-round;
-  background: $color-tag-bg;
-  color: $text-disabled;
-  font-size: $font-cap;
-  font-weight: 600;
-  margin-bottom: $space-sm;
+  background: rgba(255, 251, 240, 0.95);
+  box-shadow: 0 6rpx 16rpx rgba(20, 45, 33, 0.25);
 }
-.closed-title { font-size: $font-h1; font-weight: 700; color: $text-1; margin-bottom: $space-xs; }
-.closed-desc { color: $text-3; font-size: $font-tag; line-height: 1.6; }
-
-.checkin-stage { display: flex; flex-direction: column; align-items: center; }
-.checkin-feedback {
+.streak-leaf { width: 56rpx; height: 56rpx; }
+.streak-body { display: flex; flex-direction: column; }
+.streak-label { font-size: $font-cap; color: rgba(255, 255, 255, 0.9); letter-spacing: 2rpx; }
+.streak-num { display: flex; align-items: baseline; gap: 10rpx; margin-top: 2rpx; }
+.streak-num__value {
+  font-size: 84rpx;
+  font-weight: 800;
+  line-height: 1.1;
+  color: $color-accent;
+  font-family: 'DIN Alternate', -apple-system, monospace;
+  text-shadow: 0 4rpx 12rpx rgba(20, 45, 33, 0.3);
+}
+.streak-num__unit { font-size: $font-h2; color: $color-surface; }
+.streak-tag {
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 6rpx 18rpx;
+  border-radius: $radius-pill;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: $font-xs;
+  color: $color-surface;
+}
+.streak-tag--orange { background: $tag-orange-bg; color: $tag-orange-text; font-weight: 600; }
+.streak-sub {
+  position: relative;
+  z-index: 1;
+  display: block;
   margin-top: $space-xs;
+  font-size: $font-cap;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 2rpx;
+}
+
+/* ===== 今日心情打卡主卡：叠在绿卡上 + 顶部页签 ===== */
+.checkin-card {
+  position: relative;
+  z-index: 1;
+  margin-top: -48rpx;
+  padding: 68rpx $space-sm $space-card;
+  border-radius: 40rpx;
+  text-align: center;
+  background: linear-gradient(180deg, #FDFEFD 0%, $color-surface 40%);
+}
+.checkin-tab {
+  position: absolute;
+  top: -30rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 14rpx 40rpx;
+  border-radius: 20rpx;
+  background: #DCEDE2;
+  box-shadow: 0 6rpx 16rpx rgba(34, 51, 43, 0.08);
+  white-space: nowrap;
+}
+.checkin-tab__icon { font-size: 28rpx; line-height: 1; }
+.checkin-tab__text {
+  font-size: $font-tag;
+  font-weight: 700;
+  color: #2C5F45;
+  letter-spacing: 2rpx;
+}
+.checkin-card__head { padding-top: 4rpx; }
+.checkin-card__title {
+  font-size: 46rpx;
+  font-weight: 700;
+  color: #2C5F45;
+  letter-spacing: 3rpx;
+}
+.checkin-card__desc {
+  margin-top: $space-2xs;
+  font-size: $font-cap;
+  color: $text-3;
+  letter-spacing: 2rpx;
+}
+
+.checkin-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 四枚漂浮气泡 */
+.stage-bubble {
+  position: absolute;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-round;
+  font-size: 38rpx;
+  box-shadow: 0 8rpx 20rpx rgba(34, 51, 43, 0.08);
+  pointer-events: none;
+  animation: bubbleFloat 3.2s ease-in-out infinite;
+}
+.stage-bubble--heart { left: 16rpx; top: 56rpx; background: #E4F2E7; }
+.stage-bubble--sun { right: 16rpx; top: 88rpx; background: #FDEEDC; animation-delay: 0.6s; }
+.stage-bubble--leaf { left: 36rpx; top: 290rpx; background: #E3EEF6; animation-delay: 1.2s; }
+.stage-bubble--sprout { right: 36rpx; top: 310rpx; background: #FDEBDD; animation-delay: 1.8s; }
+@keyframes bubbleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14rpx); }
+}
+
+.checkin-feedback {
+  margin-top: $space-2xs;
   color: $color-primary;
   font-size: $font-h2;
   font-weight: 700;
@@ -751,15 +1094,20 @@ onHide(() => clearWorkoutTicker())
 }
 .last-exercise-note { margin-top: $space-2xs; color: $text-3; font-size: $font-cap; text-align: center; }
 
-/* 运动任务卡：业务结构不变，样式全部令牌化 */
+.mood-block {
+  width: 100%;
+  margin-top: $space-xs;
+}
+
+/* ===== 运动任务卡（业务结构不变）：薄荷绿面板 + 白色表单行 ===== */
 .workout-task-card {
   width: 100%;
   box-sizing: border-box;
   margin-top: $space-sm;
   padding: $space-sm;
-  border: 2rpx solid $divider;
   border-radius: $radius-md;
-  background: $color-surface;
+  background: $color-primary-bg;
+  text-align: left;
 }
 .workout-task-heading { display: flex; align-items: center; justify-content: space-between; gap: $space-xs; }
 .workout-task-title { color: $text-1; font-size: $font-body; font-weight: 600; }
@@ -781,8 +1129,8 @@ onHide(() => clearWorkoutTicker())
   min-height: 80rpx;
   margin-top: $space-2xs;
   padding: $space-2xs $space-xs;
-  border-radius: $radius-sm;
-  background: $color-tag-bg;
+  border-radius: $radius-md;
+  background: $color-surface;
 }
 .workout-field-label { flex: none; color: $text-2; font-size: $font-cap; }
 .workout-type-row { display: flex; align-items: center; gap: $space-2xs; }
@@ -799,7 +1147,7 @@ onHide(() => clearWorkoutTicker())
   font-size: $font-sm;
   font-weight: 600;
 }
-.custom-type-form { margin-top: $space-xs; padding: $space-xs; border-radius: $radius-sm; background: $color-tag-bg; }
+.custom-type-form { margin-top: $space-xs; padding: $space-xs; border-radius: $radius-md; background: $color-surface; }
 .custom-type-input {
   height: 68rpx;
   padding: 0 $space-xs;
@@ -813,32 +1161,38 @@ onHide(() => clearWorkoutTicker())
 .custom-type-save { color: $color-primary; font-weight: 600; }
 
 .workout-duration-row { display: flex; align-items: center; justify-content: space-between; }
-.duration-stepper { display: flex; align-items: center; gap: $space-xs; }
+/* 时长步进器：白色胶囊 + 圆形绿按钮 */
+.duration-stepper {
+  display: flex;
+  align-items: center;
+  gap: $space-2xs;
+  padding: 6rpx;
+  border-radius: $radius-pill;
+  background: $color-primary-bg;
+}
 .stepper-btn {
-  width: 56rpx;
-  height: 56rpx;
-  line-height: 52rpx;
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 48rpx;
   text-align: center;
-  border: 2rpx solid $divider;
-  border-radius: $radius-sm;
+  border-radius: $radius-round;
   background: $color-surface;
   color: $color-primary;
-  font-size: $font-h1;
-  font-weight: 600;
+  font-size: $font-h2;
+  font-weight: 700;
 }
-.stepper-btn.disabled { opacity: 0.4; }
+.stepper-btn.disabled { opacity: 0.35; }
 .stepper-input {
-  width: 88rpx;
-  height: 56rpx;
-  border: 2rpx solid $divider;
-  border-radius: $radius-sm;
-  background: $color-surface;
+  width: 72rpx;
+  height: 52rpx;
+  background: transparent;
   color: $text-1;
-  font-size: $font-body;
-  font-weight: 600;
+  font-size: $font-h2;
+  font-weight: 700;
   text-align: center;
+  font-family: 'DIN Alternate', -apple-system, monospace;
 }
-.stepper-unit { color: $text-2; font-size: $font-cap; }
+.stepper-unit { margin-right: $space-2xs; color: $text-2; font-size: $font-cap; }
 .workout-error { margin-top: $space-xs; color: $danger-text; font-size: $font-sm; line-height: 1.5; }
 
 .workout-running-summary {
@@ -923,9 +1277,128 @@ onHide(() => clearWorkoutTicker())
 .workout-complete-detail { color: $text-3; font-size: $font-sm; }
 .workout-complete-status { flex: none; color: $color-primary; font-size: $font-sm; }
 
-/* 心绪 + 感悟：独立白卡 */
-.form-card { padding: $space-card; border-radius: $radius-lg; background: $color-surface; box-shadow: $shadow-card; }
-.form-divider { height: 2rpx; background: $divider; margin: $space-sm 0; }
+/* ===== 打卡已关闭 ===== */
+.closed-state { text-align: center; padding: $space-module $space-xs; }
+.closed-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84rpx;
+  height: 84rpx;
+  padding: 0 $space-xs;
+  border-radius: $radius-round;
+  background: $color-tag-bg;
+  color: $text-disabled;
+  font-size: $font-cap;
+  font-weight: 600;
+  margin-bottom: $space-sm;
+}
+.closed-title { font-size: $font-h1; font-weight: 700; color: $text-1; margin-bottom: $space-xs; }
+.closed-desc { color: $text-3; font-size: $font-tag; line-height: 1.6; }
+
+/* ===== 寄语横幅：左书本右花丛水彩 + 手写体两行 ===== */
+.quote-card {
+  position: relative;
+  overflow: hidden;
+  height: 220rpx;
+  margin-top: $space-sm;
+  border-radius: $radius-lg;
+  background: #FBF8F0;
+  box-shadow: $shadow-card;
+}
+.quote-banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.quote-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding-left: 280rpx;
+  padding-right: $space-sm;
+}
+.quote-line {
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.65;
+  color: #2C5F45;
+  letter-spacing: 2rpx;
+}
+.quote-underline {
+  width: 240rpx;
+  height: 6rpx;
+  margin-top: 10rpx;
+  border-radius: $radius-pill;
+  background: linear-gradient(90deg, $color-accent 0%, rgba(245, 163, 92, 0.2) 100%);
+}
+
+/* ===== 四格数据条：图标 + 大数字 ===== */
+.data-bar {
+  display: flex;
+  margin-top: $space-sm;
+  padding: $space-sm 0;
+}
+.data-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-xs;
+  min-width: 0;
+}
+.data-item + .data-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12rpx;
+  bottom: 12rpx;
+  width: 2rpx;
+  background: $divider;
+}
+.data-head { display: flex; align-items: center; gap: 8rpx; min-width: 0; }
+.data-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-round;
+  background: $color-primary-bg;
+  font-size: 24rpx;
+  line-height: 1;
+}
+.data-label {
+  overflow: hidden;
+  font-size: $font-sm;
+  color: $text-2;
+  white-space: nowrap;
+}
+.data-value { display: flex; align-items: baseline; min-height: 48rpx; }
+.data-num {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: $text-1;
+  font-family: 'DIN Alternate', -apple-system, monospace;
+}
+.data-num--text { font-size: $font-h1; }
+.data-num--empty { color: $text-3; font-weight: 400; font-family: inherit; }
+.data-unit { margin-left: 6rpx; font-size: $font-xs; color: $text-3; }
+
+/* ===== 今日感悟：独立白卡 ===== */
+.form-card {
+  margin-top: $space-sm;
+  padding: $space-card;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
 .feel-label { font-size: $font-h2; font-weight: 600; color: $text-1; }
 .feel-label .optional { font-size: $font-cap; color: $text-3; font-weight: 400; }
 .feel-input {
@@ -942,4 +1415,6 @@ onHide(() => clearWorkoutTicker())
 }
 .feel-input__placeholder { color: $text-3; }
 .feel-counter { text-align: right; font-size: $font-cap; color: $text-3; margin-top: $space-2xs; }
+
+.section--entry { margin-top: $space-sm; }
 </style>

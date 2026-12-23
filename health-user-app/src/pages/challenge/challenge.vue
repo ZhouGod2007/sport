@@ -1,5 +1,6 @@
 <template>
   <view class="page">
+    <view class="page-glow"></view>
     <view v-if="errorMessage" class="error-bar">
       <text class="error-text">{{ errorMessage }}</text>
       <text class="error-retry" @tap="loadChallenge">重试</text>
@@ -9,7 +10,7 @@
 
     <template v-else-if="challenge">
       <view class="challenge-card">
-        <view class="challenge-kicker"><view class="challenge-symbol">挑</view><text>每周运动计划</text></view>
+        <view class="challenge-kicker"><view class="challenge-symbol">🏁</view><text>每周运动计划</text></view>
         <view class="challenge-title">{{ challenge.title }}</view>
         <view class="challenge-period">{{ challenge.periodStart }} 至 {{ challenge.periodEnd }}</view>
         <view class="target-row">
@@ -18,11 +19,11 @@
           <text class="target-status">{{ challenge.currentDurationMin >= challenge.targetDurationMin ? '已达成' : '本周目标' }}</text>
         </view>
         <view class="progress-track">
-          <view class="progress-fill" :style="{ width: `${challenge.progressPercent}%` }"></view>
+          <view class="progress-fill" :style="{ width: progressWidth }"></view>
         </view>
         <view class="progress-caption">
           <text>已完成 {{ challenge.currentDurationMin }} 分钟</text>
-          <text>{{ challenge.progressPercent }}%</text>
+          <text>{{ progressPercent }}%</text>
         </view>
 
         <view class="summary-row">
@@ -55,7 +56,7 @@
         </view>
 
         <view v-if="!challenge.leaderboard.length" class="empty-state">
-          <view class="empty-icon">榜</view>
+          <view class="empty-icon">🏆</view>
           <view class="empty-title">暂无排行数据</view>
           <view class="empty-desc">完成本周运动后即可参与排名</view>
         </view>
@@ -67,14 +68,14 @@
             class="rank-row"
             :class="{ 'is-self': item.rank === challenge.currentRank }"
           >
-            <view class="rank-number" :class="rankClass(item.rank)">{{ item.rank }}</view>
+            <view class="rank-number">{{ rankLabel(item.rank) }}</view>
             <view class="rank-avatar">{{ nicknameInitial(item.nickname) }}</view>
             <view class="rank-person">
               <text class="rank-name">{{ item.nickname }}{{ item.rank === challenge.currentRank ? '（我）' : '' }}</text>
               <text class="rank-count">运动 {{ item.exerciseCount }} 次</text>
             </view>
             <view class="rank-duration">
-              <text class="duration-value">{{ item.durationMin }}</text>
+              <text class="duration-value" :class="{ 'duration-value--zero': !item.durationMin }">{{ item.durationMin }}</text>
               <text class="duration-unit">分钟</text>
             </view>
           </view>
@@ -89,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { getCurrentExerciseChallenge } from '@/api/challenge'
 import { ensureLogin } from '@/utils/guard'
@@ -98,15 +99,30 @@ const loading = ref(false)
 const errorMessage = ref('')
 const challenge = ref(null)
 
+/** 进度百分比：本地按四舍五入计算，避免后端取整后出现「已完成 1 分钟却显示 0%」 */
+const progressPercent = computed(() => {
+  const current = Number(challenge.value?.currentDurationMin) || 0
+  const target = Number(challenge.value?.targetDurationMin) || 0
+  if (target <= 0) return 0
+  return Math.min(100, Math.round((current / target) * 100))
+})
+
+/** 进度条宽度：有进展但不足 1% 时至少露出 2%，避免进度条完全不可见 */
+const progressWidth = computed(() => {
+  const hasProgress = (Number(challenge.value?.currentDurationMin) || 0) > 0
+  return `${Math.max(progressPercent.value, hasProgress ? 2 : 0)}%`
+})
+
 function nicknameInitial(value) {
   return (value || '运').trim().charAt(0)
 }
 
-function rankClass(rank) {
-  if (rank === 1) return 'rank-first'
-  if (rank === 2) return 'rank-second'
-  if (rank === 3) return 'rank-third'
-  return ''
+/** 前三名用奖牌 emoji，其余显示名次数字 */
+function rankLabel(rank) {
+  if (rank === 1) return '🥇'
+  if (rank === 2) return '🥈'
+  if (rank === 3) return '🥉'
+  return String(rank)
 }
 
 async function loadChallenge() {
@@ -130,54 +146,71 @@ onShow(async () => {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .page {
-  padding: 24rpx;
-  padding-bottom: 56rpx;
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: $space-sm $space-page;
+  padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, $color-primary-bg 0%, $color-bg-top 30%, $color-bg-bottom 100%);
+}
+.page-glow {
+  position: absolute;
+  top: -220rpx;
+  right: -180rpx;
+  width: 600rpx;
+  height: 600rpx;
+  border-radius: $radius-round;
+  background: radial-gradient(circle, rgba(92, 179, 137, 0.2) 0%, transparent 68%);
+  pointer-events: none;
 }
 .error-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-bottom: 20rpx;
-  padding: 20rpx 24rpx;
-  border-radius: 16rpx;
-  background: #fef0f0;
+  padding: 20rpx $space-sm;
+  border-radius: $radius-md;
+  background: $color-error-bg;
 }
 .error-text {
   flex: 1;
   font-size: 25rpx;
-  color: #f56c6c;
+  color: $color-error;
 }
 .error-retry {
   flex: none;
-  padding: 8rpx 20rpx;
-  border: 1rpx solid #f56c6c;
-  border-radius: 999rpx;
-  color: #f56c6c;
+  padding: $space-2xs 20rpx;
+  border: 1rpx solid $color-error;
+  border-radius: $radius-pill;
+  color: $color-error;
   font-size: 23rpx;
 }
 .loading-state {
   padding: 100rpx 0;
   text-align: center;
-  color: #8a94a6;
+  color: $text-3;
   font-size: 26rpx;
 }
 .challenge-card,
 .leaderboard-card {
   padding: 30rpx;
   margin-bottom: 22rpx;
-  border-radius: 22rpx;
-  border: 1rpx solid rgba(215, 226, 217, 0.8);
-  background: #fffefa;
-  box-shadow: 0 9rpx 24rpx rgba(37, 63, 56, 0.05);
+  border-radius: $radius-lg;
+  border: none;
+  background: $color-surface;
+  box-shadow: $shadow-card;
 }
 .challenge-card {
   color: #fff;
-  border-color: transparent;
   background:
-    radial-gradient(ellipse at 91% 8%, rgba(218, 205, 163, 0.24), transparent 24%),
-    linear-gradient(145deg, #557f73 0%, #315c5b 68%, #294e55 100%);
+    radial-gradient(ellipse at 91% 8%, rgba(245, 163, 92, 0.20), transparent 24%),
+    $gradient-header;
+  box-shadow: $shadow-header;
 }
 .challenge-kicker {
   display: flex;
@@ -193,9 +226,9 @@ onShow(async () => {
   width: 42rpx;
   height: 42rpx;
   border-radius: 13rpx;
-  background: rgba(255, 255, 255, 0.17);
-  font-size: 20rpx;
-  font-weight: 650;
+  background: $header-icon-bg;
+  font-size: 24rpx;
+  line-height: 1;
 }
 .challenge-title {
   margin-top: 18rpx;
@@ -224,29 +257,35 @@ onShow(async () => {
 }
 .target-status {
   margin-left: auto;
-  padding: 8rpx 18rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.18);
-  font-size: 22rpx;
+  padding: $space-2xs 18rpx;
+  border-radius: $radius-pill;
+  background: $header-icon-bg;
+  font-size: $font-sm;
 }
 .progress-track {
   height: 14rpx;
   margin-top: 20rpx;
   overflow: hidden;
-  border-radius: 999rpx;
+  border-radius: $radius-pill;
   background: rgba(255, 255, 255, 0.25);
 }
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: #fff;
+  background: #fff; /* 深绿头卡上的白色填充，与头卡文字同语言 */
   transition: width 0.25s ease;
+  transform-origin: left center;
+  animation: progressGrow 0.8s cubic-bezier(0.25, 0.8, 0.4, 1) backwards;
+}
+@keyframes progressGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 .progress-caption {
   display: flex;
   justify-content: space-between;
   margin-top: 10rpx;
-  font-size: 22rpx;
+  font-size: $font-sm;
   opacity: 0.9;
 }
 .summary-row {
@@ -254,8 +293,8 @@ onShow(async () => {
   align-items: center;
   margin: 28rpx 0 26rpx;
   padding: 20rpx 0;
-  border-top: 1rpx solid rgba(255, 255, 255, 0.2);
-  border-bottom: 1rpx solid rgba(255, 255, 255, 0.2);
+  border-top: 1rpx solid $header-line;
+  border-bottom: 1rpx solid $header-line;
 }
 .summary-cell {
   display: flex;
@@ -269,18 +308,18 @@ onShow(async () => {
   font-weight: 650;
 }
 .summary-label {
-  font-size: 20rpx;
+  font-size: $font-xs;
   opacity: 0.82;
 }
 .summary-divider {
   width: 1rpx;
   height: 48rpx;
-  background: rgba(255, 255, 255, 0.24);
+  background: $header-line;
 }
 .joined-state {
   padding: 20rpx;
-  border-radius: 14rpx;
-  background: rgba(255, 255, 255, 0.16);
+  border-radius: $radius-md;
+  background: $header-icon-bg;
   text-align: center;
   font-size: 26rpx;
 }
@@ -288,52 +327,49 @@ onShow(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-bottom: 18rpx;
 }
 .section-title {
-  font-size: 32rpx;
+  font-size: $font-h2;
   font-weight: 650;
-  color: #1f2d3d;
+  color: $text-1;
 }
 .section-sub {
   margin-top: 6rpx;
-  font-size: 22rpx;
-  color: #8a94a6;
+  font-size: $font-sm;
+  color: $text-3;
 }
 .participant-count {
   flex: none;
-  font-size: 22rpx;
-  color: #8a94a6;
+  font-size: $font-sm;
+  color: $text-3;
 }
 .rank-list {
-  border-top: 1rpx solid #f0f3f7;
+  border-top: 1rpx solid $divider;
 }
 .rank-row {
   display: flex;
   align-items: center;
   gap: 14rpx;
   padding: 22rpx 4rpx;
-  border-bottom: 1rpx solid #f0f3f7;
+  border-bottom: 1rpx solid $divider;
 }
 .rank-row.is-self {
   margin: 0 -12rpx;
-  padding-right: 16rpx;
-  padding-left: 16rpx;
-  border-radius: 12rpx;
-  background: #edf3ed;
+  padding-right: $space-xs;
+  padding-left: $space-xs;
+  border-radius: $radius-sm;
+  background: $color-primary-bg;
 }
 .rank-number {
   flex: none;
-  width: 38rpx;
-  color: #8a94a6;
-  font-size: 26rpx;
+  width: 44rpx;
+  color: $text-3;
+  font-size: 28rpx;
   font-weight: 650;
   text-align: center;
 }
-.rank-first { color: #e5a000; }
-.rank-second { color: #8492a6; }
-.rank-third { color: #c47b4a; }
 .rank-avatar {
   display: flex;
   flex: none;
@@ -341,11 +377,16 @@ onShow(async () => {
   justify-content: center;
   width: 68rpx;
   height: 68rpx;
-  border-radius: 50%;
-  background: #eaf1e9;
-  color: #416f61;
+  border-radius: $radius-round;
+  background: $color-primary-bg;
+  color: $color-primary;
   font-size: 28rpx;
   font-weight: 650;
+}
+/* 我的行：头像反白突出 */
+.rank-row.is-self .rank-avatar {
+  background: $color-primary;
+  color: $color-surface;
 }
 .rank-person {
   display: flex;
@@ -356,28 +397,33 @@ onShow(async () => {
 }
 .rank-name {
   overflow: hidden;
-  color: #1f2d3d;
+  color: $text-1;
   font-size: 26rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .rank-count {
-  color: #8a94a6;
+  color: $text-3;
   font-size: 21rpx;
 }
 .rank-duration {
   flex: none;
-  color: #416f61;
+  color: $color-primary;
   text-align: right;
 }
 .duration-value {
   font-size: 30rpx;
   font-weight: 650;
 }
+/* 零时长弱化，避免一排 0 分钟抢视线 */
+.duration-value--zero {
+  color: $text-3;
+  font-weight: 500;
+}
 .duration-unit {
   margin-left: 4rpx;
-  color: #8a94a6;
-  font-size: 20rpx;
+  color: $text-3;
+  font-size: $font-xs;
 }
 .empty-state {
   padding: 56rpx 20rpx;
@@ -390,27 +436,26 @@ onShow(async () => {
   width: 76rpx;
   height: 76rpx;
   margin: 0 auto;
-  border-radius: 50%;
-  background: #eaf1e9;
-  color: #416f61;
-  font-size: 26rpx;
-  font-weight: 650;
+  border-radius: $radius-round;
+  background: $color-primary-bg;
+  font-size: 32rpx;
+  line-height: 1;
 }
 .empty-title {
   margin-top: 18rpx;
   font-size: 28rpx;
   font-weight: 600;
-  color: #4a5568;
+  color: $text-1;
 }
 .empty-desc {
   margin-top: 10rpx;
   font-size: 23rpx;
-  color: #8a94a6;
+  color: $text-3;
 }
 .rule-tip {
-  padding: 0 8rpx;
-  color: #8a94a6;
-  font-size: 22rpx;
+  padding: 0 $space-2xs;
+  color: $text-3;
+  font-size: $font-sm;
   line-height: 1.6;
 }
 </style>

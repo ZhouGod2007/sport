@@ -1,29 +1,34 @@
 <template>
   <view class="top-entry">
-    <view class="entry-card" hover-class="entry-card--hover" :hover-stay-time="80" @tap="emit('challenge')">
+    <view class="entry-card entry-card--challenge" hover-class="entry-card--hover" :hover-stay-time="80" @tap="emit('challenge')">
       <view class="entry-card__head">
-        <view class="entry-card__icon entry-card__icon--challenge">挑</view>
+        <view class="entry-card__icon entry-card__icon--challenge">🏁</view>
         <text class="entry-card__title">本周挑战</text>
       </view>
-      <view class="entry-card__num">
-        {{ done }}<small class="entry-card__num-tail">/{{ target }} {{ unit }}</small>
+      <view class="entry-card__row">
+        <view class="entry-card__num">
+          {{ done }}<small class="entry-card__num-tail">/{{ target }} {{ unit }}</small>
+        </view>
+        <text class="entry-card__percent">{{ percent }}%</text>
       </view>
       <view class="progress">
         <view class="progress__bar" :style="{ width: percent + '%' }"></view>
       </view>
-      <text class="entry-card__hint">{{ percent }}% · 查看本期进度 ›</text>
+      <text class="entry-card__hint">查看本期进度 ›</text>
     </view>
 
-    <view class="entry-card" hover-class="entry-card--hover" :hover-stay-time="80" @tap="emit('goal')">
+    <view class="entry-card entry-card--goal" hover-class="entry-card--hover" :hover-stay-time="80" @tap="emit('goal')">
       <view class="entry-card__head">
-        <view class="entry-card__icon entry-card__icon--goal">目</view>
+        <view class="entry-card__icon entry-card__icon--goal">🎯</view>
         <text class="entry-card__title">运动目标</text>
       </view>
-      <view class="entry-card__num">
-        {{ goalPercent }}<small class="entry-card__num-tail">% 完成度</small>
+      <view class="entry-card__row">
+        <view class="entry-card__num">
+          {{ goalPercent }}<small class="entry-card__num-tail">% 完成度</small>
+        </view>
       </view>
-      <view class="progress">
-        <view class="progress__bar" :style="{ width: goalPercent + '%' }"></view>
+      <view class="progress progress--goal">
+        <view class="progress__bar progress__bar--goal" :style="{ width: goalPercent + '%' }"></view>
       </view>
       <text class="entry-card__hint">{{ goalHint }} ›</text>
     </view>
@@ -77,40 +82,50 @@ const goalHint = computed(() => {
   margin: 0 $space-page $space-module;
 }
 .entry-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: $space-xs;
   min-width: 0;
   padding: $space-card $space-sm;
-  background: $color-surface;
   border: 2rpx solid $color-surface-border;
   border-radius: $radius-lg;
   box-shadow: $shadow-card;
+  overflow: hidden;
   transition: transform 0.15s ease;
 }
+/* 双卡以主题色浅渐变区分：挑战绿 / 目标橘 */
+.entry-card--challenge { background: linear-gradient(150deg, rgba(58, 143, 104, 0.14) 0%, $color-surface 76%); }
+.entry-card--goal { background: linear-gradient(150deg, rgba(245, 163, 92, 0.18) 0%, $color-surface 76%); }
 .entry-card:active,
 .entry-card--hover { transform: scale(0.97); }
 
-.entry-card__head { display: flex; align-items: center; gap: $space-xs; min-width: 0; }
+.entry-card__head { display: flex; align-items: center; gap: $space-2xs; min-width: 0; }
 .entry-card__icon {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 48rpx;
-  height: 48rpx;
-  border-radius: $radius-round;
-  color: $color-surface;
-  font-size: $font-cap;
-  font-weight: 600;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: $radius-md;
+  font-size: 28rpx;
+  line-height: 1;
 }
-.entry-card__icon--challenge { background: $color-primary; }
-.entry-card__icon--goal { background: $color-accent; }
+.entry-card__icon--challenge { background: rgba(58, 143, 104, 0.16); }
+.entry-card__icon--goal { background: rgba(245, 163, 92, 0.22); }
 .entry-card__title {
   font-size: $font-h2;
   font-weight: 600;
   color: $text-1;
   white-space: nowrap;
+}
+.entry-card__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-2xs;
+  min-width: 0;
 }
 .entry-card__num {
   font-size: $font-num-entry;
@@ -127,10 +142,18 @@ const goalHint = computed(() => {
   color: $text-3;
   font-family: -apple-system, sans-serif;
 }
+.entry-card__percent {
+  flex: none;
+  padding-bottom: 4rpx;
+  font-size: $font-h2;
+  font-weight: 700;
+  color: $color-primary;
+  font-family: 'DIN Alternate', -apple-system, monospace;
+}
 .progress {
-  height: 10rpx;
+  height: 12rpx;
   border-radius: $radius-pill;
-  background: $color-primary-bg;
+  background: rgba(58, 143, 104, 0.14);
   overflow: hidden;
 }
 .progress__bar {
@@ -139,6 +162,8 @@ const goalHint = computed(() => {
   background: linear-gradient(90deg, $color-primary-light, $color-primary);
   transition: width 0.6s ease;
 }
+.progress--goal { background: rgba(245, 163, 92, 0.2); }
+.progress__bar--goal { background: linear-gradient(90deg, $color-accent-light, $color-accent-deep); }
 .entry-card__hint {
   font-size: $font-sm;
   color: $text-3;

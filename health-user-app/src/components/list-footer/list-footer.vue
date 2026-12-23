@@ -9,9 +9,9 @@
 
     <view v-else-if="empty" class="empty-panel">
       <empty-guide
-        :title="filtered ? '没有找到匹配记录' : '暂无运动记录，开始第一次运动吧'"
-        :desc="filtered ? '调整日期或类型筛选条件试试' : '完成今日运动任务后，记录会自动出现在这里'"
-        :button-text="filtered ? '清空筛选' : '去打卡'"
+        :title="emptyTitle || (filtered ? '没有找到匹配记录' : '暂无运动记录，开始第一次运动吧')"
+        :desc="emptyDesc || (filtered ? '调整日期或类型筛选条件试试' : '完成今日运动任务后，记录会自动出现在这里')"
+        :button-text="emptyButtonText || (filtered ? '清空筛选' : '去打卡')"
         @action="onAction"
       />
     </view>
@@ -29,6 +29,7 @@
  *   ended     已加载完全部记录
  *   loading   首次加载中（配合 empty 显示骨架屏）
  *   filtered  是否处于筛选状态（决定空状态文案与按钮行为）
+ *   emptyTitle / emptyDesc / emptyButtonText  可选自定义空状态文案，缺省沿用运动记录页文案
  * emit: go（去打卡首页） / clear（清空筛选）
  * 使用示例：
  *   <list-footer :empty="!records.length" :ended="finished" :loading="loading"
@@ -38,7 +39,10 @@ const props = defineProps({
   empty: { type: Boolean, default: false },
   ended: { type: Boolean, default: false },
   loading: { type: Boolean, default: false },
-  filtered: { type: Boolean, default: false }
+  filtered: { type: Boolean, default: false },
+  emptyTitle: { type: String, default: '' },
+  emptyDesc: { type: String, default: '' },
+  emptyButtonText: { type: String, default: '' }
 })
 const emit = defineEmits(['go', 'clear'])
 

@@ -6,6 +6,7 @@
     :hover-stay-time="80"
     @tap="emit('detail', item)"
   >
+    <view class="record-card__stripe" :style="{ background: type.color }"></view>
     <view class="record-card__top">
       <view class="record-card__title">
         <view class="record-card__type-icon" :style="{ background: type.color }">{{ type.glyph }}</view>
@@ -18,21 +19,24 @@
     <view class="record-card__data">
       <view class="data-block">
         <view class="data-block__line">
-          <text class="data-block__num">{{ durationText }}</text>
+          <text class="data-block__num" :style="{ color: type.color }">{{ durationText }}</text>
           <text v-if="!durationHasHour" class="data-block__unit">分钟</text>
         </view>
         <text class="data-block__label">运动时长</text>
       </view>
       <view class="data-block">
         <view class="data-block__line">
-          <text class="data-block__num">{{ distanceText }}</text>
+          <text class="data-block__num" :class="{ 'data-block__num--empty': distanceText === '—' }">{{ distanceText }}</text>
           <text class="data-block__unit">公里</text>
         </view>
         <text class="data-block__label">运动距离</text>
       </view>
     </view>
 
-    <text v-if="item.remark" class="record-card__remark">{{ item.remark }}</text>
+    <view v-if="item.remark" class="record-card__remark">
+      <text class="remark-quote">💬</text>
+      <text class="remark-text">{{ item.remark }}</text>
+    </view>
 
     <view class="record-card__ops">
       <text class="op-edit" @tap.stop="emit('edit', item)">修改</text>
@@ -80,6 +84,14 @@ const distanceText = computed(() => formatRecordDistance(props.item?.distanceKm)
   box-shadow: $shadow-card;
   transition: transform 0.15s ease;
 }
+/* 左侧类型色条纹：一眼区分运动类型 */
+.record-card__stripe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10rpx;
+}
 .record-card--enter { animation: cardIn 0.3s ease backwards; }
 .record-card--hover { transform: scale(0.985); }
 @keyframes cardIn {
@@ -94,11 +106,11 @@ const distanceText = computed(() => formatRecordDistance(props.item?.distanceKm)
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40rpx;
-  height: 40rpx;
-  border-radius: $radius-round;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 18rpx;
   color: $color-surface;
-  font-size: $font-sm;
+  font-size: $font-h2;
   font-weight: 600;
 }
 .record-card__name {
@@ -129,26 +141,33 @@ const distanceText = computed(() => formatRecordDistance(props.item?.distanceKm)
   font-family: 'DIN Alternate', -apple-system, monospace;
   line-height: 1;
 }
+/* 无距离记录的「—」占位弱化 */
+.data-block__num--empty { color: $text-3; }
 .data-block__unit { font-size: $font-cap; color: $text-2; }
 .data-block__label { display: block; margin-top: $space-2xs; font-size: $font-sm; color: $text-3; }
 
+/* 感悟气泡块 */
 .record-card__remark {
-  display: block;
-  font-size: $font-tag;
-  color: $text-3;
-  line-height: 1.5;
-  word-break: break-all;
+  display: flex;
+  align-items: flex-start;
+  gap: $space-2xs;
+  margin-top: $space-2xs;
+  padding: $space-xs $space-sm;
+  border-radius: $radius-md;
+  background: $color-bg-top;
 }
+.remark-quote { flex: none; font-size: $font-cap; line-height: 1.5; }
+.remark-text { flex: 1; min-width: 0; font-size: $font-tag; color: $text-2; line-height: 1.5; word-break: break-all; }
 .record-card__ops {
   display: flex;
   justify-content: flex-end;
-  gap: $space-sm;
-  margin-top: $space-xs;
-  padding-top: $space-xs;
+  gap: $space-xs;
+  margin-top: $space-sm;
+  padding-top: $space-sm;
   border-top: 2rpx solid $divider;
 }
 .op-edit,
-.op-del { padding: $space-2xs; font-size: $font-body; }
-.op-edit { color: $color-primary; }
-.op-del { color: $danger-text; }
+.op-del { padding: $space-2xs $space-sm; border-radius: $radius-pill; font-size: $font-cap; }
+.op-edit { background: $color-primary-bg; color: $color-primary; }
+.op-del { background: $danger-bg; color: $danger-text; }
 </style>

@@ -80,30 +80,32 @@ onLoad(options => {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .legal-page {
   min-height: 100vh;
-  padding: 32rpx 28rpx 60rpx;
+  padding: $space-card 28rpx 60rpx;
   box-sizing: border-box;
-  background: #f5f7f6;
+  background: $color-bg-top;
 }
 .legal-head {
-  padding: 12rpx 8rpx 24rpx;
+  padding: 12rpx $space-2xs $space-sm;
 }
 .legal-title {
   font-size: 38rpx;
   font-weight: 700;
-  color: #1f3b33;
+  color: $text-1;
 }
 .legal-meta {
   margin-top: 10rpx;
-  font-size: 22rpx;
-  color: #9aa5ad;
+  font-size: $font-sm;
+  color: $text-3;
 }
 .legal-card {
-  background: #ffffff;
-  border-radius: 22rpx;
-  padding: 32rpx 28rpx;
-  box-shadow: 0 8rpx 28rpx rgba(38, 48, 62, 0.05);
+  background: $color-surface;
+  border-radius: $radius-lg;
+  padding: $space-card 28rpx;
+  box-shadow: $shadow-card;
 }
 .section {
   margin-bottom: 30rpx;
@@ -111,21 +113,21 @@ onLoad(options => {
 .section-title {
   font-size: 27rpx;
   font-weight: 600;
-  color: #0f8f5b;
+  color: $color-primary;
   margin-bottom: 12rpx;
 }
 .section-text {
-  font-size: 24rpx;
-  line-height: 1.85;
-  color: #5b6660;
+  font-size: $font-cap;
+  line-height: 1.7;
+  color: $text-2;
   text-align: justify;
 }
 .legal-footer {
   margin-top: 20rpx;
-  padding-top: 24rpx;
-  border-top: 1rpx solid #edf1ef;
-  font-size: 22rpx;
-  color: #9aa5ad;
+  padding-top: $space-sm;
+  border-top: 1rpx solid $divider;
+  font-size: $font-sm;
+  color: $text-3;
   text-align: center;
 }
 </style>

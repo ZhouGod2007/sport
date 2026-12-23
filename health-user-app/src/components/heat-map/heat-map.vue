@@ -78,8 +78,8 @@ const emit = defineEmits(['select'])
 const legend = [
   { label: '未打卡' },
   { label: '轻度' },
-  { label: '正常' },
-  { label: '满额' }
+  { label: '规律' },
+  { label: '高频' }
 ]
 const derived = computed(() => buildHeatmap(props.items))
 const monthLabelMap = computed(() => derived.value.monthMarks.reduce((map, mark) => {

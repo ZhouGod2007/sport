@@ -120,7 +120,7 @@ $danger-confirm: #B85C5C;   // 弹窗确认色
 /* 菜单与布局 */
 $menu-divider-indent: 128rpx;  // 分隔线左缩进：图标 72 + 间距 24 + 卡片内边距 32
 $header-setting-clearance: 88rpx; // 头卡信息区右侧让位：设置图标 56 + 间距 32
-$space-tabbar: 140rpx;         // 底部导航让位
+$space-tabbar: 200rpx;         // 悬浮胶囊底部导航让位（胶囊高度 + 悬浮间距 + 叶芽上探）
 
 /* ===== 今日打卡页增量（与统计、运动记录、我的页共用同一套变量） ===== */
 /* 打卡主按钮状态渐变：idle 去设置运动 / setup 开始运动 / running 运动中·暂停 / ready 立即打卡 / busy 打卡中·保存中 */

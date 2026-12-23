@@ -96,82 +96,85 @@ onReachBottom(() => {
 })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .page {
-  padding: 24rpx;
+  padding: $space-sm $space-page;
 }
 .page-sub {
   margin-bottom: 20rpx;
-  font-size: 24rpx;
-  color: #8a94a6;
+  font-size: $font-cap;
+  color: $text-3;
   line-height: 1.6;
 }
 .error-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-bottom: 20rpx;
-  padding: 20rpx 24rpx;
-  border-radius: 16rpx;
-  background: #fef0f0;
+  padding: 20rpx $space-sm;
+  border-radius: $radius-md;
+  background: $color-error-bg;
 }
 .error-text {
   flex: 1;
   font-size: 26rpx;
-  color: #f56c6c;
+  color: $color-error;
 }
 .error-retry {
   flex: none;
-  padding: 8rpx 24rpx;
-  border-radius: 999rpx;
-  border: 1rpx solid #f56c6c;
-  font-size: 24rpx;
-  color: #f56c6c;
+  padding: $space-2xs $space-sm;
+  border-radius: $radius-pill;
+  border: 1rpx solid $color-error;
+  font-size: $font-cap;
+  color: $color-error;
 }
 .loading-tip {
   padding: 60rpx 0;
   text-align: center;
   font-size: 26rpx;
-  color: #8a94a6;
+  color: $text-3;
 }
 .notice-list {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: $space-xs;
 }
 .notice-card {
-  padding: 24rpx;
-  border-radius: 20rpx;
-  background: #fff;
+  padding: $space-sm;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
 }
 .notice-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-bottom: 12rpx;
 }
 .notice-type {
   flex: none;
   padding: 4rpx 18rpx;
-  border-radius: 999rpx;
-  font-size: 22rpx;
-  background: #e8f8f0;
-  color: #0b8f5c;
+  border-radius: $radius-pill;
+  font-size: $font-sm;
+  background: $color-primary-bg;
+  color: $color-primary;
 }
 .notice-type.is-announcement {
-  background: #fdf3e7;
-  color: #a8641c;
+  background: $color-accent-soft;
+  color: $color-accent-deep;
 }
 .notice-time {
-  font-size: 22rpx;
-  color: #8a94a6;
+  font-size: $font-sm;
+  color: $text-3;
 }
 .notice-title {
   font-size: 30rpx;
   font-weight: 500;
-  color: #1f2d3d;
+  color: $text-1;
   line-height: 1.5;
   word-break: break-all;
 }

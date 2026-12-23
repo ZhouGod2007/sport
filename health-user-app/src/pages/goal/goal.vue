@@ -1,9 +1,10 @@
 <template>
   <view class="goal-page">
+    <view class="page-glow"></view>
     <!-- 当前目标 -->
     <view class="card">
       <view class="card-head">
-        <text class="card-title">当前目标</text>
+        <text class="card-title">🎯 当前目标</text>
         <text class="refresh-link" @click="reloadAll">刷新</text>
       </view>
 
@@ -23,7 +24,7 @@
           </view>
           <view class="stat-item">
             <text class="stat-label">当前完成</text>
-            <text class="stat-value">{{ current.currentValue }}<text class="stat-unit">{{ unitOf(current.goalType) }}</text></text>
+            <text class="stat-value stat-value--green">{{ current.currentValue }}<text class="stat-unit">{{ unitOf(current.goalType) }}</text></text>
           </view>
           <view class="stat-item">
             <text class="stat-label">剩余</text>
@@ -31,7 +32,7 @@
           </view>
           <view class="stat-item">
             <text class="stat-label">完成度</text>
-            <text class="stat-value">{{ current.progressPercent }}<text class="stat-unit">%</text></text>
+            <text class="stat-value stat-value--accent">{{ current.progressPercent }}<text class="stat-unit">%</text></text>
           </view>
         </view>
 
@@ -51,17 +52,18 @@
         </view>
 
         <view class="goal-actions">
-          <wd-button size="small" type="primary" plain @click="openEdit">修改目标值</wd-button>
-          <wd-button size="small" type="error" plain :loading="cancelling" @click="handleCancel">取消目标</wd-button>
+          <view class="action-btn action-btn--edit" hover-class="action-btn--hover" :hover-stay-time="80" @click="openEdit">✏️ 修改目标值</view>
+          <view class="action-btn action-btn--cancel" hover-class="action-btn--hover" :hover-stay-time="80" @click="handleCancel">{{ cancelling ? '取消中…' : '取消目标' }}</view>
         </view>
       </template>
 
-      <view v-else-if="!loadingCurrent && !currentError" class="empty-state">
-        <view>暂无进行中目标</view>
-        <view class="empty-action">
-          <wd-button size="small" type="primary" @click="openCreate">创建目标</wd-button>
-        </view>
-      </view>
+      <empty-guide
+        v-else-if="!loadingCurrent && !currentError"
+        title="还没有进行中的目标"
+        desc="设一个小目标，慢慢靠近更好的自己"
+        button-text="创建目标"
+        @tap="openCreate"
+      />
     </view>
 
     <!-- 目标建议 -->
@@ -181,6 +183,7 @@ import { onReachBottom, onShow } from '@dcloudio/uni-app'
 import { cancelGoal, createGoal, getCurrentGoal, getGoalHistory, updateGoal } from '@/api/goal'
 import { formatDateTime } from '@/utils/date'
 import { ensureLogin } from '@/utils/guard'
+import { BRAND_PRIMARY, DANGER_CONFIRM } from '@/utils/theme'
 
 const GOAL_TYPES = {
   WEEKLY_COUNT: { name: '每周运动次数', unit: '次' },
@@ -361,11 +364,11 @@ async function submitEdit() {
 
 /* ===== 目标建议 ===== */
 const GOAL_SUGGESTIONS = [
-  { key: 'weekly-3', icon: '践', goalType: 'WEEKLY_COUNT', targetValue: 3, name: '轻松起步', desc: '每周运动 3 次，养成习惯', tag: '入门' },
-  { key: 'weekly-5', icon: '勤', goalType: 'WEEKLY_COUNT', targetValue: 5, name: '规律运动', desc: '每周运动 5 次，保持节奏', tag: '进阶' },
-  { key: 'duration-300', icon: '时', goalType: 'MONTHLY_DURATION', targetValue: 300, name: '每月 300 分钟', desc: '每月累计运动 300 分钟，约每天 10 分钟', tag: '入门' },
-  { key: 'duration-600', icon: '炼', goalType: 'MONTHLY_DURATION', targetValue: 600, name: '每月 600 分钟', desc: '每月累计运动 600 分钟，约每天 20 分钟', tag: '进阶' },
-  { key: 'duration-1200', icon: '健', goalType: 'MONTHLY_DURATION', targetValue: 1200, name: '每月 1200 分钟', desc: '每月累计运动 1200 分钟，约每天 40 分钟', tag: '挑战' }
+  { key: 'weekly-3', icon: '🌱', goalType: 'WEEKLY_COUNT', targetValue: 3, name: '轻松起步', desc: '每周运动 3 次，养成习惯', tag: '入门' },
+  { key: 'weekly-5', icon: '🏃', goalType: 'WEEKLY_COUNT', targetValue: 5, name: '规律运动', desc: '每周运动 5 次，保持节奏', tag: '进阶' },
+  { key: 'duration-300', icon: '⏱️', goalType: 'MONTHLY_DURATION', targetValue: 300, name: '每月 300 分钟', desc: '每月累计运动 300 分钟，约每天 10 分钟', tag: '入门' },
+  { key: 'duration-600', icon: '💪', goalType: 'MONTHLY_DURATION', targetValue: 600, name: '每月 600 分钟', desc: '每月累计运动 600 分钟，约每天 20 分钟', tag: '进阶' },
+  { key: 'duration-1200', icon: '🏆', goalType: 'MONTHLY_DURATION', targetValue: 1200, name: '每月 1200 分钟', desc: '每月累计运动 1200 分钟，约每天 40 分钟', tag: '挑战' }
 ]
 const goalSuggestions = GOAL_SUGGESTIONS
 const adoptingKey = ref('')
@@ -405,7 +408,7 @@ function adoptSuggestion(item) {
     content: `采用后将取消当前「${goalTypeName(current.value.goalType)} ${current.value.targetValue}${unitOf(current.value.goalType)}」，并创建「${item.name}」（${item.targetValue} ${unitOf(item.goalType)}），确定吗？`,
     confirmText: '确定采用',
     cancelText: '再想想',
-    confirmColor: '#17b978',
+    confirmColor: BRAND_PRIMARY,
     success: res => {
       if (res.confirm) applySuggestion(item, true)
     }
@@ -423,7 +426,7 @@ function handleCancel() {
     content: `确定取消当前「${goalTypeName(goal.goalType)}」目标吗？取消后会记录当前完成值并进入历史目标。`,
     confirmText: '取消目标',
     cancelText: '保留',
-    confirmColor: '#f56c6c',
+    confirmColor: DANGER_CONFIRM,
     success: async res => {
       if (!res.confirm) return
       cancelling.value = true
@@ -453,32 +456,49 @@ onReachBottom(() => {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .goal-page {
-  padding-bottom: 40rpx;
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding-bottom: calc(#{$space-module} + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, $color-primary-bg 0%, $color-bg-top 30%, $color-bg-bottom 100%);
+}
+.page-glow {
+  position: absolute;
+  top: -220rpx;
+  right: -180rpx;
+  width: 600rpx;
+  height: 600rpx;
+  border-radius: $radius-round;
+  background: radial-gradient(circle, rgba(92, 179, 137, 0.2) 0%, transparent 68%);
+  pointer-events: none;
 }
 
 .error-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
-  margin: 20rpx 24rpx;
-  padding: 20rpx 24rpx;
-  border-radius: 16rpx;
-  background: #fef0f0;
+  gap: $space-xs;
+  margin: 20rpx $space-page;
+  padding: 20rpx $space-sm;
+  border-radius: $radius-md;
+  background: $color-error-bg;
 }
 .error-text {
   flex: 1;
   font-size: 26rpx;
-  color: #f56c6c;
+  color: $color-error;
 }
 .error-retry {
   flex: none;
-  padding: 8rpx 24rpx;
-  border: 1rpx solid #f56c6c;
-  border-radius: 999rpx;
-  font-size: 24rpx;
-  color: #f56c6c;
+  padding: $space-2xs $space-sm;
+  border: 1rpx solid $color-error;
+  border-radius: $radius-pill;
+  font-size: $font-cap;
+  color: $color-error;
 }
 
 .card-head {
@@ -488,112 +508,140 @@ onReachBottom(() => {
 }
 
 .refresh-link {
-  font-size: 24rpx;
-  color: #17b978;
+  font-size: $font-cap;
+  color: $color-primary;
 }
 
 .goal-type {
   font-size: 36rpx;
   font-weight: 700;
   margin-top: 8rpx;
+  color: $text-1;
 }
 
 .goal-period {
-  font-size: 24rpx;
-  color: #8a94a6;
-  margin: 12rpx 0 24rpx;
+  font-size: $font-cap;
+  color: $text-3;
+  margin: 12rpx 0 $space-sm;
 }
 
 .goal-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
-  margin-bottom: 24rpx;
+  gap: $space-xs;
+  margin-bottom: $space-sm;
 }
 
 .stat-item {
   width: calc(50% - 8rpx);
   box-sizing: border-box;
-  background: #f6faf8;
-  border: 1rpx solid #e3efe9;
-  border-radius: 16rpx;
+  background: $color-primary-bg;
+  border: none;
+  border-radius: $radius-md;
   padding: 20rpx;
   display: flex;
   flex-direction: column;
 }
 
 .stat-label {
-  font-size: 22rpx;
-  color: #8a94a6;
+  font-size: $font-sm;
+  color: $text-3;
 }
 
 .stat-value {
-  font-size: 40rpx;
+  font-size: $font-num-md;
   font-weight: 700;
   margin-top: 8rpx;
+  color: $text-1;
 }
+/* 当前完成绿色 / 完成度橘色，与统计页目标卡同语言 */
+.stat-value--green { color: $color-primary; }
+.stat-value--accent { color: $color-accent-deep; }
 
 .stat-unit {
-  font-size: 22rpx;
+  font-size: $font-sm;
   font-weight: 400;
-  color: #8a94a6;
+  color: $text-3;
   margin-left: 6rpx;
 }
 
 .progress-track {
   height: 20rpx;
-  border-radius: 10rpx;
-  background: #eef1f5;
+  border-radius: $radius-pill;
+  background: $color-primary-soft;
   overflow: hidden;
 }
 
 .progress-bar {
   height: 100%;
-  border-radius: 10rpx;
-  background: linear-gradient(90deg, #43e695, #17b978);
+  border-radius: $radius-pill;
+  background: linear-gradient(90deg, $color-primary-light, $color-primary);
   transition: width 0.4s ease;
+  transform-origin: left center;
+  animation: progressGrow 0.8s cubic-bezier(0.25, 0.8, 0.4, 1) backwards;
 
   &.reached {
-    background: #17b978;
+    background: $color-primary;
   }
+}
+
+@keyframes progressGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .goal-reached {
   margin-top: 20rpx;
-  font-size: 24rpx;
-  color: #0b8f5c;
+  font-size: $font-cap;
+  color: $color-primary;
 }
 
 .goal-hint {
   margin-top: 20rpx;
-  font-size: 24rpx;
-  color: #8a94a6;
+  font-size: $font-cap;
+  color: $text-3;
 }
 
 .goal-actions {
   display: flex;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-top: 28rpx;
 }
+/* 胶囊操作按钮：修改=实心绿，取消=浅红底 */
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76rpx;
+  border-radius: $radius-pill;
+  font-size: $font-body;
+  font-weight: 600;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.action-btn--hover { transform: scale(0.97); opacity: 0.85; }
+.action-btn--edit { background: $color-primary; color: $color-surface; }
+.action-btn--cancel { background: $danger-bg; color: $danger-text; }
 
 .section-head {
-  margin: 32rpx 24rpx 8rpx;
+  margin: $space-card $space-page 8rpx;
 }
 
 .section-title {
   font-size: 30rpx;
   font-weight: 600;
+  color: $text-1;
 }
 
 .section-hint {
   display: block;
-  font-size: 22rpx;
-  color: #a5aebc;
+  font-size: $font-sm;
+  color: $text-3;
   margin-top: 8rpx;
 }
 
 .history-card {
-  margin: 20rpx 24rpx;
+  margin: 20rpx $space-page;
 }
 
 .history-head {
@@ -605,32 +653,33 @@ onReachBottom(() => {
 .history-type {
   font-size: 28rpx;
   font-weight: 600;
+  color: $text-1;
 }
 
 .status-tag {
-  font-size: 22rpx;
-  border-radius: 8rpx;
-  padding: 4rpx 16rpx;
+  font-size: $font-sm;
+  border-radius: $radius-2xs;
+  padding: 4rpx $space-xs;
 
   &.ACHIEVED {
-    color: #0b8f5c;
-    background: #e8f8f0;
+    color: $color-primary;
+    background: $color-primary-bg;
   }
 
   &.NOT_ACHIEVED {
-    color: #b88230;
-    background: #fdf3e3;
+    color: $color-accent-deep;
+    background: $color-accent-soft;
   }
 
   &.CANCELLED {
-    color: #8a94a6;
-    background: #f0f2f5;
+    color: $text-3;
+    background: $color-disabled-bg;
   }
 }
 
 .history-period {
-  font-size: 24rpx;
-  color: #8a94a6;
+  font-size: $font-cap;
+  color: $text-3;
   margin: 12rpx 0;
 }
 
@@ -638,16 +687,13 @@ onReachBottom(() => {
   display: flex;
   gap: 40rpx;
   font-size: 26rpx;
+  color: $text-2;
 }
 
 .history-time {
-  font-size: 22rpx;
-  color: #a5aebc;
+  font-size: $font-sm;
+  color: $text-3;
   margin-top: 12rpx;
-}
-
-.empty-action {
-  margin-top: 24rpx;
 }
 
 .form-panel {
@@ -655,61 +701,65 @@ onReachBottom(() => {
 }
 
 .panel-title {
-  font-size: 32rpx;
+  font-size: $font-h2;
   font-weight: 700;
   margin-bottom: 28rpx;
+  color: $text-1;
 }
 
 .field-label {
   font-size: 26rpx;
-  color: #4a5568;
-  margin: 24rpx 0 16rpx;
+  color: $text-2;
+  margin: $space-sm 0 $space-xs;
 }
 
 .type-options {
   display: flex;
-  gap: 16rpx;
+  gap: $space-xs;
 }
 
 .type-option {
   flex: 1;
-  border: 2rpx solid #e5e9f0;
-  border-radius: 16rpx;
-  padding: 24rpx;
+  border: 2rpx solid $color-input-border;
+  border-radius: $radius-md;
+  padding: $space-sm;
 
   &.active {
-    border-color: #17b978;
-    background: #f0fbf6;
+    border-color: $color-primary;
+    background: $color-primary-bg;
   }
 }
 
 .option-name {
   font-size: 28rpx;
   font-weight: 600;
+  color: $text-1;
 }
 
 .option-desc {
-  font-size: 22rpx;
-  color: #8a94a6;
+  font-size: $font-sm;
+  color: $text-3;
   margin-top: 8rpx;
 }
 
 .field-input {
   height: 88rpx;
-  background: #f4f6f9;
-  border-radius: 16rpx;
-  padding: 0 24rpx;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
+  border-radius: $radius-md;
+  padding: 0 $space-sm;
   font-size: 28rpx;
+  color: $text-1;
 }
 
 .readonly-value {
   font-size: 28rpx;
-  color: #26303e;
+  color: $text-1;
 }
 
 .panel-tip {
-  font-size: 22rpx;
-  color: #a5aebc;
+  font-size: $font-sm;
+  color: $text-3;
   line-height: 1.6;
   margin: 20rpx 0 28rpx;
 }
@@ -719,34 +769,34 @@ onReachBottom(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: $space-xs;
 }
 .suggest-badge {
   flex: none;
   padding: 6rpx 18rpx;
-  border-radius: 999rpx;
-  background: #e8f8f0;
-  color: #0b8f5c;
-  font-size: 20rpx;
+  border-radius: $radius-pill;
+  background: $color-primary-bg;
+  color: $color-primary;
+  font-size: $font-xs;
   font-weight: 600;
 }
 .suggest-grid {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
-  margin: 0 24rpx;
+  gap: $space-xs;
+  margin: 0 $space-page;
 }
 .suggest-card {
   margin: 0;
-  padding: 24rpx;
-  border: 1rpx solid #f0f3f1;
-  border-radius: 20rpx;
-  box-shadow: 0 6rpx 20rpx rgba(31, 45, 61, 0.04);
+  padding: $space-sm;
+  border: 1rpx solid $divider;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .suggest-card.adopted {
-  border-color: #b7e6d1;
-  background: #f7fdfa;
+  border-color: $color-primary-border;
+  background: $color-primary-bg;
 }
 .suggest-top {
   display: flex;
@@ -759,45 +809,44 @@ onReachBottom(() => {
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border-radius: 16rpx;
-  background: #eaf1e9;
-  color: #416f61;
-  font-size: 24rpx;
-  font-weight: 650;
+  border-radius: $radius-md;
+  background: $color-primary-bg;
+  font-size: 28rpx;
+  line-height: 1;
 }
 .suggest-card.adopted .suggest-icon {
-  background: #d8f3e6;
-  color: #0b8f5c;
+  background: $color-primary;
+  color: $color-surface;
 }
 .suggest-tag {
-  padding: 4rpx 16rpx;
-  border-radius: 8rpx;
-  background: #f4f6f9;
-  color: #8a94a6;
-  font-size: 20rpx;
+  padding: 4rpx $space-xs;
+  border-radius: $radius-2xs;
+  background: $color-tag-bg;
+  color: $text-3;
+  font-size: $font-xs;
 }
 .suggest-name {
-  margin-top: 16rpx;
+  margin-top: $space-xs;
   font-size: 28rpx;
   font-weight: 650;
-  color: #26303e;
+  color: $text-1;
 }
 .suggest-value {
   margin-top: 6rpx;
   font-size: 34rpx;
   font-weight: 700;
-  color: #3f7568;
+  color: $color-primary;
 }
 .suggest-unit {
   margin-left: 6rpx;
-  font-size: 22rpx;
+  font-size: $font-sm;
   font-weight: 400;
-  color: #8a94a6;
+  color: $text-3;
 }
 .suggest-desc {
   margin: 8rpx 0 20rpx;
-  font-size: 22rpx;
+  font-size: $font-sm;
   line-height: 1.5;
-  color: #8a94a6;
+  color: $text-3;
 }
 </style>

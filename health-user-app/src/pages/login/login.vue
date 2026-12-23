@@ -1,177 +1,168 @@
 <template>
   <view class="auth-page">
-    <!-- 顶部品牌：线性心率 Logo + 标题 + slogan -->
+    <view class="page-glow"></view>
+
+    <!-- 品牌区：叶子水彩 logo + 健康打卡 + slogan -->
     <view class="auth-brand">
-      <view class="brand-mark">
-        <view class="brand-ecg">
-          <view class="ecg-bar ecg-bar--1"></view>
-          <view class="ecg-bar ecg-bar--2"></view>
-          <view class="ecg-bar ecg-bar--3"></view>
-          <view class="ecg-bar ecg-bar--4"></view>
-          <view class="ecg-bar ecg-bar--5"></view>
-        </view>
-        <view class="brand-check"><view class="brand-check__tick"></view></view>
-      </view>
-      <view class="brand-title">个人健康打卡与运动记录系统</view>
-      <view class="brand-slogan">每日打卡，记录你的健康与运动轨迹</view>
+      <image class="brand-leaf" src="/static/illustrations/login-leaf.png" mode="aspectFit" />
+      <view class="brand-title">健康打卡</view>
+      <view class="brand-slogan">记录每一天的坚持</view>
     </view>
 
+    <!-- 账号登录卡 -->
     <view class="auth-card">
-      <!-- 微信一键登录（首要入口，仅小程序） -->
-      <!-- #ifdef MP-WEIXIN -->
-      <view
-        v-if="!wxLoading"
-        class="btn btn--wx"
-        :class="{ 'btn--disabled': !agreed }"
-        hover-class="btn--press"
-        :hover-stay-time="80"
-        @click="wxLogin"
-      >
-        <view class="icon-wx">
-          <view class="icon-wx__bubble"><view class="icon-wx__dots"></view></view>
-          <view class="icon-wx__tail"></view>
-        </view>
-        <text>微信一键登录</text>
-      </view>
-      <view v-else class="btn btn--wx btn--busy">
-        <view class="spinner"></view>
-        <text>正在登录...</text>
-      </view>
-      <view class="wx-register-hint">没有注册的账户会自动注册</view>
-      <!-- #endif -->
+      <view class="card-heading"><text class="heading-leaf">🌿</text>账号登录<text class="heading-leaf">🌿</text></view>
 
-      <!-- 协议勾选：始终可见（微信登录同样需要先同意）；未勾选时所有登录按钮为禁用态 -->
-      <view class="agreement-row" hover-class="agreement-row--hover" :hover-stay-time="80" @tap="agreed = !agreed">
-        <view class="checkbox" :class="{ 'checkbox--checked': agreed }">
-          <view v-if="agreed" class="checkbox-tick"></view>
-        </view>
-        <view class="agreement-text">
-          <text>我已阅读并同意</text>
-          <text class="link" hover-class="link--hover" :hover-stay-time="80" @tap.stop="goAgreement">《用户服务协议》</text>
-          <text>和</text>
-          <text class="link" hover-class="link--hover" :hover-stay-time="80" @tap.stop="goPrivacy">《隐私政策》</text>
-        </view>
-      </view>
-
-      <!-- 其他登录方式：默认收起，点击展开账号密码（过渡只用 transform/opacity + max-height） -->
-      <view class="expand-toggle" hover-class="expand-toggle--hover" :hover-stay-time="80" @tap="accountExpanded = !accountExpanded">
-        <view class="expand-line"></view>
-        <text class="expand-label">{{ accountExpanded ? '收起账号密码登录' : '其他登录方式（账号密码）' }}</text>
-        <view class="expand-arrow" :class="{ 'expand-arrow--open': accountExpanded }"></view>
-        <view class="expand-line"></view>
-      </view>
-
-      <!-- 展开区：常驻 DOM，用 max-height + opacity 做平滑展开/收起 -->
-      <view class="account-collapse" :class="{ 'account-collapse--open': accountExpanded }">
-        <view class="card-heading">欢迎回来</view>
-        <view class="card-sub">登录后继续你的每日健康打卡</view>
-
-        <!-- 账号 -->
-        <view class="field" :class="{ 'field--focus': focusField === 'username', 'field--invalid': fieldErrors.username }">
-          <view class="field-label">账号</view>
-          <view class="field-input-wrap">
-            <input
-              v-model="form.username"
-              class="field-input"
-              placeholder="请输入账号"
-              placeholder-class="input-placeholder"
-              maxlength="20"
-              confirm-type="next"
-              @focus="focusField = 'username'"
-              @blur="focusField = ''"
-            />
+      <!-- 账号 -->
+      <view class="field" :class="{ 'field--focus': focusField === 'username', 'field--invalid': fieldErrors.username }">
+        <view class="field-input-wrap">
+          <view class="field-icon">
+            <view class="icon-user"><view class="icon-user__head"></view></view>
           </view>
-          <text v-if="fieldErrors.username" class="field-error">{{ fieldErrors.username }}</text>
+          <input
+            v-model="form.username"
+            class="field-input"
+            placeholder="请输入账号"
+            placeholder-class="input-placeholder"
+            maxlength="20"
+            confirm-type="next"
+            @focus="focusField = 'username'"
+            @blur="focusField = ''"
+          />
         </view>
+        <text v-if="fieldErrors.username" class="field-error">{{ fieldErrors.username }}</text>
+      </view>
 
-        <!-- 密码 + 眼睛图标 -->
-        <view class="field" :class="{ 'field--focus': focusField === 'password', 'field--invalid': fieldErrors.password }">
-          <view class="field-label">密码</view>
-          <view class="field-input-wrap">
+      <!-- 密码 + 眼睛图标 -->
+      <view class="field" :class="{ 'field--focus': focusField === 'password', 'field--invalid': fieldErrors.password }">
+        <view class="field-input-wrap">
+          <view class="field-icon">
+            <view class="icon-lock"><view class="icon-lock__shackle"></view></view>
+          </view>
+          <input
+            v-model="form.password"
+            class="field-input field-input--pwd"
+            :password="!showPassword"
+            placeholder="请输入密码"
+            placeholder-class="input-placeholder"
+            maxlength="20"
+            confirm-type="done"
+            @focus="focusField = 'password'"
+            @blur="focusField = ''"
+            @confirm="submit"
+          />
+          <view class="pwd-eye" hover-class="pwd-eye--hover" :hover-stay-time="80" @tap="showPassword = !showPassword">
+            <view class="eye" :class="{ 'eye--on': showPassword }">
+              <view class="eye__outline"></view>
+              <view class="eye__dot"></view>
+              <view v-if="!showPassword" class="eye__slash"></view>
+            </view>
+          </view>
+        </view>
+        <text v-if="fieldErrors.password" class="field-error">{{ fieldErrors.password }}</text>
+      </view>
+
+      <!-- 验证码：正常不展示，连续输错后才出现 -->
+      <view v-if="captchaRequired" class="field" :class="{ 'field--focus': focusField === 'code', 'field--invalid': fieldErrors.code }">
+        <view class="captcha-row">
+          <view class="field-input-wrap field-input-wrap--flex">
+            <view class="field-icon">
+              <view class="icon-shield"><view class="icon-shield__tick"></view></view>
+            </view>
             <input
-              v-model="form.password"
-              class="field-input field-input--pwd"
-              :password="!showPassword"
-              placeholder="请输入密码"
+              v-model="form.code"
+              class="field-input"
+              placeholder="请输入验证码"
               placeholder-class="input-placeholder"
-              maxlength="20"
+              maxlength="6"
               confirm-type="done"
-              @focus="focusField = 'password'"
+              @focus="focusField = 'code'"
               @blur="focusField = ''"
               @confirm="submit"
             />
-            <view class="pwd-eye" hover-class="pwd-eye--hover" :hover-stay-time="80" @tap="showPassword = !showPassword">
-              <view class="eye" :class="{ 'eye--on': showPassword }">
-                <view class="eye__outline"></view>
-                <view class="eye__dot"></view>
-                <view v-if="!showPassword" class="eye__slash"></view>
-              </view>
-            </view>
           </view>
-          <text v-if="fieldErrors.password" class="field-error">{{ fieldErrors.password }}</text>
+          <image
+            v-if="captchaImage"
+            class="captcha-image"
+            :src="captchaImage"
+            mode="aspectFill"
+            @tap="loadCaptcha"
+          />
+          <view v-else class="captcha-image captcha-image--loading" @tap="loadCaptcha">点击加载</view>
         </view>
-
-        <!-- 验证码：正常不展示，连续输错后才出现 -->
-        <view v-if="captchaRequired" class="field" :class="{ 'field--focus': focusField === 'code', 'field--invalid': fieldErrors.code }">
-          <view class="field-label">验证码</view>
-          <view class="captcha-row">
-            <view class="field-input-wrap field-input-wrap--flex">
-              <input
-                v-model="form.code"
-                class="field-input"
-                placeholder="请输入验证码"
-                placeholder-class="input-placeholder"
-                maxlength="6"
-                confirm-type="done"
-                @focus="focusField = 'code'"
-                @blur="focusField = ''"
-                @confirm="submit"
-              />
-            </view>
-            <image
-              v-if="captchaImage"
-              class="captcha-image"
-              :src="captchaImage"
-              mode="aspectFill"
-              @tap="loadCaptcha"
-            />
-            <view v-else class="captcha-image captcha-image--loading" @tap="loadCaptcha">点击加载</view>
-          </view>
-          <view class="captcha-hint" @tap="loadCaptcha">看不清？点击图片换一张</view>
-          <text v-if="fieldErrors.code" class="field-error">{{ fieldErrors.code }}</text>
-        </view>
-
-        <!-- 忘记密码入口：辅助层级 -->
-        <view class="forgot-row">
-          <text class="link link--aux" hover-class="link--hover" :hover-stay-time="80" @tap="goForgot">忘记密码？</text>
-        </view>
-
-        <!-- 登录按钮：表单未填完或未勾选协议时为禁用态 -->
-        <view
-          class="btn btn--primary"
-          :class="{ 'btn--disabled': !canSubmit, 'btn--busy': loading }"
-          hover-class="btn--press"
-          :hover-stay-time="80"
-          @click="submit"
-        >
-          <view v-if="loading" class="spinner"></view>
-          <text>{{ loading ? '登录中...' : '登 录' }}</text>
-        </view>
+        <view class="captcha-hint" @tap="loadCaptcha">看不清？点图换一张</view>
+        <text v-if="fieldErrors.code" class="field-error">{{ fieldErrors.code }}</text>
       </view>
 
-      <view class="auth-actions">
-        <text class="auth-actions__tip">还没有账号？</text>
-        <text class="link link--strong" hover-class="link--hover" :hover-stay-time="80" @tap="goRegister">立即注册</text>
+      <!-- 找回密码入口 -->
+      <view class="forgot-row">
+        <text class="link link--aux" hover-class="link--hover" :hover-stay-time="80" @tap="goForgot">找回密码？</text>
+      </view>
+
+      <!-- 其他登录方式：仅小程序展示微信圆形图标（Apple / QQ 不适配微信小程序，不展示） -->
+      <!-- #ifdef MP-WEIXIN -->
+      <view class="other-login">
+        <view class="other-divider">
+          <view class="other-line"></view>
+          <text class="other-label">其他登录方式</text>
+          <view class="other-line"></view>
+        </view>
+        <view
+          class="wx-circle"
+          :class="{ 'wx-circle--disabled': !agreed }"
+          hover-class="wx-circle--hover"
+          :hover-stay-time="80"
+          @click="wxLogin"
+        >
+          <view v-if="wxLoading" class="spinner"></view>
+          <view v-else class="icon-wx icon-wx--white">
+            <view class="icon-wx__bubble"><view class="icon-wx__dots"></view></view>
+            <view class="icon-wx__tail"></view>
+          </view>
+        </view>
+        <view class="wx-register-hint">未注册的微信将自动创建账号</view>
+      </view>
+      <!-- #endif -->
+    </view>
+
+    <!-- 协议勾选：未勾选时登录按钮为禁用态 -->
+    <view class="agreement-row" hover-class="agreement-row--hover" :hover-stay-time="80" @tap="agreed = !agreed">
+      <view class="checkbox" :class="{ 'checkbox--checked': agreed }">
+        <view v-if="agreed" class="checkbox-tick"></view>
+      </view>
+      <view class="agreement-text">
+        <text>我已阅读并同意</text>
+        <text class="link" hover-class="link--hover" :hover-stay-time="80" @tap.stop="goAgreement">《用户服务协议》</text>
+        <text>和</text>
+        <text class="link" hover-class="link--hover" :hover-stay-time="80" @tap.stop="goPrivacy">《隐私政策》</text>
       </view>
     </view>
+
+    <!-- 登录按钮：表单未填完或未勾选协议时为禁用态 -->
+    <view
+      class="btn btn--primary"
+      :class="{ 'btn--disabled': !canSubmit, 'btn--busy': loading }"
+      hover-class="btn--press"
+      :hover-stay-time="80"
+      @click="submit"
+    >
+      <view v-if="loading" class="spinner"></view>
+      <text>{{ loading ? '登录中...' : '登 录 →' }}</text>
+    </view>
+
+    <view class="auth-actions">
+      <text class="auth-actions__tip">还没有账号？</text>
+      <text class="link link--strong" hover-class="link--hover" :hover-stay-time="80" @tap="goRegister">立即注册</text>
+    </view>
+
+    <view class="auth-footer">健康生活 · 从打卡开始</view>
   </view>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
-  getCaptcha, miniLogin, miniCaptcha, wxLogin as wxLoginApi,
-  register as registerApi
+  miniLogin, miniCaptcha, wxLogin as wxLoginApi
 } from '@/api/auth'
 import { useUserStore } from '@/stores/user'
 import {
@@ -182,7 +173,6 @@ const userStore = useUserStore()
 const loading = ref(false)
 const showPassword = ref(false)
 const focusField = ref('')
-const accountExpanded = ref(false)
 const agreed = ref(false)
 const fieldErrors = reactive({ username: '', password: '', code: '' })
 const form = reactive({ username: '', password: '', code: '', uuid: '' })
@@ -346,101 +336,57 @@ onMounted(() => {
 <style scoped lang="scss">
 @import '@/styles/tokens.scss';
 
-/* ===== 页面：与内部四页同一套纵向渐变背景 ===== */
 .auth-page {
+  position: relative;
   min-height: 100vh;
   box-sizing: border-box;
-  padding: $space-module $space-page calc(#{$space-module} + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, $color-bg-top 0%, $color-bg-bottom 40%);
+  overflow: hidden;
+  padding: 64rpx $space-page calc(#{$space-module} + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, $color-primary-bg 0%, $color-bg-top 34%, $color-bg-bottom 100%);
+}
+.page-glow {
+  position: absolute;
+  top: -260rpx;
+  left: 50%;
+  width: 760rpx;
+  height: 760rpx;
+  margin-left: -380rpx;
+  border-radius: $radius-round;
+  background: radial-gradient(circle, rgba(92, 179, 137, 0.24) 0%, transparent 66%);
+  pointer-events: none;
 }
 
-/* ===== 品牌区 ===== */
+/* ===== 品牌区：叶子 logo + 健康打卡 ===== */
 .auth-brand {
+  position: relative;
   margin-bottom: $space-module;
   text-align: center;
   animation: authFadeIn 0.5s ease backwards;
 }
-
-/* Logo：主色渐变圆角方块 + 柔光纹理（与「我的」「今日打卡」头卡同源） */
-.brand-mark {
-  position: relative;
-  width: 132rpx;
-  height: 132rpx;
-  margin: 0 auto $space-sm;
-  border-radius: $radius-lg;
-  background: $gradient-header;
-  box-shadow: $shadow-header;
-  overflow: hidden;
+.brand-leaf {
+  width: 152rpx;
+  height: 152rpx;
+  margin: 0 auto $space-2xs;
+  display: block;
 }
-.brand-mark::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 86% 14%, $header-glow 0%, transparent 56%);
-}
-
-/* 心率折线：5 段 2px 圆角描边，线性风格 */
-.brand-ecg {
-  position: absolute;
-  left: 18rpx;
-  top: 38rpx;
-  width: 96rpx;
-  height: 56rpx;
-}
-.ecg-bar {
-  position: absolute;
-  height: 4rpx;
-  border-radius: $radius-xs;
-  background: $color-surface;
-  transform-origin: left center;
-}
-.ecg-bar--1 { left: 0; top: 26rpx; width: 22rpx; }
-.ecg-bar--2 { left: 22rpx; top: 26rpx; width: 22.4rpx; transform: rotate(-63.4deg); }
-.ecg-bar--3 { left: 32rpx; top: 6rpx; width: 39.9rpx; transform: rotate(72.5deg); }
-.ecg-bar--4 { left: 44rpx; top: 44rpx; width: 20.6rpx; transform: rotate(-60.9deg); }
-.ecg-bar--5 { left: 54rpx; top: 26rpx; width: 42rpx; }
-
-/* 打卡对勾徽章 */
-.brand-check {
-  position: absolute;
-  right: $space-xs;
-  bottom: $space-xs;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36rpx;
-  height: 36rpx;
-  border-radius: $radius-round;
-  background: $color-surface;
-}
-.brand-check__tick {
-  width: 16rpx;
-  height: 8rpx;
-  margin-top: -4rpx;
-  box-sizing: border-box;
-  border-left: 4rpx solid $color-primary;
-  border-bottom: 4rpx solid $color-primary;
-  border-bottom-left-radius: 2rpx;
-  transform: rotate(-45deg);
-}
-
 .brand-title {
-  font-size: $font-h1;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 52rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  line-height: 1.3;
   color: $text-1;
 }
 .brand-slogan {
   margin-top: $space-2xs;
   font-size: $font-tag;
   color: $text-2;
-  letter-spacing: 1rpx;
+  letter-spacing: 2rpx;
 }
 
-/* ===== 卡片：与内部页面一致的轻悬浮 + 白色内描边 ===== */
+/* ===== 账号登录卡 ===== */
 .auth-card {
-  padding: $space-card;
-  border: 2rpx solid $color-surface-border;
+  position: relative;
+  padding: $space-card $space-sm;
   border-radius: $radius-lg;
   background: $color-surface;
   box-shadow: $shadow-card;
@@ -450,256 +396,153 @@ onMounted(() => {
   from { opacity: 0; transform: translateY(24rpx); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-/* ===== 按钮 ===== */
-.btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: $space-xs;
-  height: 92rpx;
-  box-sizing: border-box;
-  border-radius: $radius-md;
-  font-size: $font-h2;
-  font-weight: 600;
-  color: $color-surface;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-}
-.btn--wx,
-.btn--primary {
-  background: $gradient-btn;
-  box-shadow: $shadow-btn-strong;
-}
-/* 点击态：仅 transform，不触发重排 */
-.btn--press { transform: scale(0.98); }
-/* 禁用态：未勾选协议 / 表单未填完 */
-.btn--disabled {
-  background: $color-btn-disabled;
-  box-shadow: none;
-  color: $text-disabled;
-}
-.btn--disabled.btn--press { transform: none; }
-/* 提交中：不可点 */
-.btn--busy { opacity: 0.85; }
-.btn--busy.btn--press { transform: none; }
-
-.spinner {
-  width: 32rpx;
-  height: 32rpx;
-  box-sizing: border-box;
-  border: 4rpx solid rgba(255, 255, 255, 0.35);
-  border-top-color: $color-surface;
-  border-radius: $radius-round;
-  animation: authSpin 0.8s linear infinite;
-}
-@keyframes authSpin { to { transform: rotate(360deg); } }
-
-/* 微信线性图标：2px 描边气泡 + 双点 + 尾巴 */
-.icon-wx {
-  position: relative;
-  width: 44rpx;
-  height: 40rpx;
-}
-.icon-wx__bubble {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 44rpx;
-  height: 32rpx;
-  box-sizing: border-box;
-  border: 4rpx solid currentColor;
-  border-radius: 14rpx;
-}
-.icon-wx__dots {
-  position: absolute;
-  left: 9rpx;
-  top: 9rpx;
-  width: 6rpx;
-  height: 6rpx;
-  border-radius: $radius-round;
-  background: currentColor;
-  box-shadow: 12rpx 0 0 currentColor;
-}
-.icon-wx__tail {
-  position: absolute;
-  left: 12rpx;
-  top: 24rpx;
-  width: 12rpx;
-  height: 12rpx;
-  box-sizing: border-box;
-  border-left: 4rpx solid currentColor;
-  border-bottom: 4rpx solid currentColor;
-  border-bottom-left-radius: 4rpx;
-  transform: rotate(-45deg);
-}
-
-.wx-register-hint {
-  margin-top: $space-xs;
-  text-align: center;
-  font-size: $font-cap;
-  color: $text-3;
-}
-
-/* ===== 协议勾选：放大勾选框，选中/未选中状态明确 ===== */
-.agreement-row {
-  display: flex;
-  align-items: flex-start;
-  gap: $space-xs;
-  margin-top: $space-module;
-  padding: $space-2xs 0;
-  border-radius: $radius-sm;
-  transition: background 0.2s ease;
-}
-.agreement-row--hover { background: $color-bg-top; }
-.checkbox {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44rpx;
-  height: 44rpx;
-  box-sizing: border-box;
-  border: 2rpx solid $text-3;
-  border-radius: $radius-sm;
-  background: $color-surface;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-.checkbox--checked {
-  border-color: $color-primary;
-  background: $color-primary;
-}
-.checkbox-tick {
-  width: 20rpx;
-  height: 10rpx;
-  margin-top: -4rpx;
-  box-sizing: border-box;
-  border-left: 4rpx solid $color-surface;
-  border-bottom: 4rpx solid $color-surface;
-  border-bottom-left-radius: 2rpx;
-  transform: rotate(-45deg);
-}
-.agreement-text {
-  flex: 1;
-  padding-top: 6rpx;
-  font-size: $font-cap;
-  line-height: 1.7;
-  color: $text-2;
-}
-
-/* 链接：主色标注，可点击 */
-.link {
-  color: $color-primary;
-  border-radius: $radius-2xs;
-  transition: background 0.2s ease;
-}
-.link--hover { background: $color-primary-bg; }
-.link--aux { font-size: $font-cap; }
-.link--strong { font-weight: 600; }
-
-/* ===== 展开/收起 ===== */
-.expand-toggle {
-  display: flex;
-  align-items: center;
-  gap: $space-xs;
-  margin-top: $space-sm;
-  padding: $space-2xs 0;
-  border-radius: $radius-sm;
-  transition: background 0.2s ease;
-}
-.expand-toggle--hover { background: $color-bg-top; }
-.expand-line {
-  flex: 1;
-  height: 2rpx;
-  background: $divider;
-}
-.expand-label {
-  font-size: $font-cap;
-  color: $text-3;
-}
-.expand-arrow {
-  width: 12rpx;
-  height: 12rpx;
-  box-sizing: border-box;
-  border-right: 4rpx solid $text-3;
-  border-bottom: 4rpx solid $text-3;
-  border-bottom-right-radius: 2rpx;
-  transform: translateY(-4rpx) rotate(45deg);
-  transition: transform 0.25s ease;
-}
-.expand-arrow--open { transform: translateY(4rpx) rotate(-135deg); }
-
-/* 折叠容器：max-height + opacity 过渡，收起后不可见、不可点 */
-.account-collapse {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  visibility: hidden;
-  transition: max-height 0.3s ease, opacity 0.22s ease, visibility 0s linear 0.3s;
-}
-.account-collapse--open {
-  max-height: 1400rpx;
-  opacity: 1;
-  visibility: visible;
-  transition: max-height 0.3s ease, opacity 0.22s ease, visibility 0s linear 0s;
-}
-
 .card-heading {
-  margin-top: $space-sm;
-  font-size: $font-h2;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  font-size: $font-h1;
+  font-weight: 700;
   color: $text-1;
+  text-align: center;
+  margin-bottom: $space-sm;
 }
-.card-sub {
-  margin: $space-3xs 0 $space-sm;
-  font-size: $font-cap;
-  color: $text-3;
-}
+.heading-leaf { font-size: $font-body; }
 
 /* ===== 表单 ===== */
 .field { margin-bottom: $space-sm; }
-.field-label {
-  margin-bottom: $space-2xs;
-  font-size: $font-body;
-  font-weight: 500;
-  color: $text-2;
-}
 .field-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  border: 2rpx solid $color-input-border;
+  border-radius: $radius-pill;
+  background: $color-input-bg;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 .field-input-wrap--flex { flex: 1; min-width: 0; }
+.field-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84rpx;
+  height: 88rpx;
+  color: $text-3;
+}
 .field-input {
-  width: 100%;
-  height: 90rpx;
-  padding: 0 $space-sm;
+  flex: 1;
+  min-width: 0;
+  height: 88rpx;
+  padding: 0 $space-sm 0 0;
   box-sizing: border-box;
-  border: 2rpx solid $color-input-border;
-  border-radius: $radius-md;
-  background: $color-input-bg;
   font-size: $font-body;
   color: $text-1;
-  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  background: transparent;
 }
 .field-input--pwd { padding-right: 88rpx; }
 .input-placeholder { color: $text-3; }
 
-/* 聚焦态：主色描边 + 白底 + 内发光 */
-.field--focus .field-input {
+.field--focus .field-input-wrap {
   border-color: $color-primary;
   background: $color-surface;
   box-shadow: $focus-ring;
 }
-/* 错误态 */
-.field--invalid .field-input {
+.field--invalid .field-input-wrap {
   border-color: $color-error;
   background: $color-error-bg;
 }
 .field-error {
   display: block;
   margin-top: $space-2xs;
+  padding-left: $space-sm;
   font-size: $font-sm;
   color: $color-error;
+}
+
+/* 线性小图标（纯 CSS） */
+.icon-user {
+  position: relative;
+  width: 30rpx;
+  height: 32rpx;
+  box-sizing: border-box;
+}
+.icon-user::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 14rpx;
+  height: 14rpx;
+  box-sizing: border-box;
+  border: 4rpx solid currentColor;
+  border-radius: $radius-round;
+  transform: translateX(-50%);
+}
+.icon-user::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 30rpx;
+  height: 14rpx;
+  box-sizing: border-box;
+  border: 4rpx solid currentColor;
+  border-bottom: none;
+  border-radius: 16rpx 16rpx 0 0;
+  transform: translateX(-50%);
+}
+.icon-user__head { display: none; }
+
+.icon-lock {
+  position: relative;
+  width: 30rpx;
+  height: 32rpx;
+}
+.icon-lock::before {
+  content: '';
+  position: absolute;
+  left: 2rpx;
+  bottom: 0;
+  width: 26rpx;
+  height: 19rpx;
+  box-sizing: border-box;
+  border: 4rpx solid currentColor;
+  border-radius: $radius-2xs;
+}
+.icon-lock::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16rpx;
+  height: 15rpx;
+  box-sizing: border-box;
+  border: 4rpx solid currentColor;
+  border-bottom: none;
+  border-radius: 10rpx 10rpx 0 0;
+  transform: translateX(-50%);
+}
+.icon-lock__shackle { display: none; }
+
+.icon-shield {
+  position: relative;
+  width: 30rpx;
+  height: 32rpx;
+  box-sizing: border-box;
+  border: 4rpx solid currentColor;
+  border-radius: 6rpx 6rpx 14rpx 14rpx;
+}
+.icon-shield__tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12rpx;
+  height: 6rpx;
+  box-sizing: border-box;
+  border-left: 4rpx solid currentColor;
+  border-bottom: 4rpx solid currentColor;
+  transform: translate(-50%, -70%) rotate(-45deg);
 }
 
 /* 密码显隐：2px 线性眼睛，状态色区分 */
@@ -713,7 +556,7 @@ onMounted(() => {
   width: 64rpx;
   height: 64rpx;
   margin-top: -32rpx;
-  border-radius: $radius-sm;
+  border-radius: $radius-round;
   transition: background 0.2s ease;
 }
 .pwd-eye--hover { background: $color-primary-bg; }
@@ -756,15 +599,11 @@ onMounted(() => {
 }
 
 /* 验证码 */
-.captcha-row {
-  display: flex;
-  align-items: center;
-  gap: $space-xs;
-}
+.captcha-row { display: flex; align-items: center; gap: $space-xs; }
 .captcha-image {
   flex: none;
   width: 210rpx;
-  height: 90rpx;
+  height: 88rpx;
   box-sizing: border-box;
   border: 2rpx solid $color-input-border;
   border-radius: $radius-md;
@@ -777,29 +616,179 @@ onMounted(() => {
   font-size: $font-sm;
   color: $text-3;
 }
-.captcha-hint {
-  margin-top: $space-2xs;
-  text-align: right;
-  font-size: $font-sm;
-  color: $color-primary;
-}
+.captcha-hint { margin-top: $space-2xs; text-align: right; font-size: $font-sm; color: $color-primary; }
 
-.forgot-row {
+.forgot-row { display: flex; justify-content: flex-end; margin: -8rpx 0 $space-sm; }
+
+/* ===== 按钮 ===== */
+.btn {
   display: flex;
-  justify-content: flex-end;
-  margin: -$space-2xs 0 $space-sm;
+  align-items: center;
+  justify-content: center;
+  gap: $space-xs;
+  height: 92rpx;
+  box-sizing: border-box;
+  border-radius: $radius-pill;
+  font-size: $font-h2;
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.btn--primary {
+  margin-top: $space-sm;
+  background: $gradient-btn;
+  box-shadow: $shadow-btn-strong;
+  color: $color-surface;
+  letter-spacing: 2rpx;
+}
+.btn--press { transform: scale(0.98); }
+.btn--disabled {
+  background: $color-btn-disabled;
+  border-color: $color-btn-disabled;
+  box-shadow: none;
+  color: $text-disabled;
+}
+.btn--disabled.btn--press { transform: none; }
+.btn--busy { opacity: 0.85; }
+.btn--busy.btn--press { transform: none; }
+
+.spinner {
+  width: 32rpx;
+  height: 32rpx;
+  box-sizing: border-box;
+  border: 4rpx solid rgba(255, 255, 255, 0.35);
+  border-top-color: $color-surface;
+  border-radius: $radius-round;
+  animation: authSpin 0.8s linear infinite;
+}
+.spinner--green {
+  border-color: $color-primary-soft;
+  border-top-color: $color-primary;
+}
+@keyframes authSpin { to { transform: rotate(360deg); } }
+
+/* 微信圆形入口：微信品牌绿（第三方品牌色，不入 tokens） */
+.wx-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 96rpx;
+  margin: 0 auto;
+  border-radius: $radius-round;
+  background: #07C160;
+  box-shadow: 0 6rpx 16rpx rgba(7, 193, 96, 0.28);
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.wx-circle--hover { transform: scale(0.94); }
+.wx-circle--disabled { opacity: 0.45; }
+
+/* 微信线性图标 */
+.icon-wx { position: relative; width: 44rpx; height: 40rpx; color: $color-primary; }
+.icon-wx--white { color: #FFFFFF; }
+.icon-wx__bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44rpx;
+  height: 32rpx;
+  box-sizing: border-box;
+  border: 4rpx solid currentColor;
+  border-radius: 14rpx;
+}
+.icon-wx__dots {
+  position: absolute;
+  left: 9rpx;
+  top: 9rpx;
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: $radius-round;
+  background: currentColor;
+  box-shadow: 12rpx 0 0 currentColor;
+}
+.icon-wx__tail {
+  position: absolute;
+  left: 12rpx;
+  top: 24rpx;
+  width: 12rpx;
+  height: 12rpx;
+  box-sizing: border-box;
+  border-left: 4rpx solid currentColor;
+  border-bottom: 4rpx solid currentColor;
+  border-bottom-left-radius: 4rpx;
+  transform: rotate(-45deg);
 }
 
-/* ===== 底部注册入口：辅助层级，主色强调 ===== */
+/* 协议勾选 */
+.agreement-row {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-xs;
+  margin-top: $space-sm;
+  padding: $space-2xs 0;
+  border-radius: $radius-sm;
+  transition: background 0.2s ease;
+}
+.agreement-row--hover { background: $color-bg-top; }
+.checkbox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
+  box-sizing: border-box;
+  border: 2rpx solid $text-3;
+  border-radius: $radius-round;
+  background: $color-surface;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.checkbox--checked { border-color: $color-primary; background: $color-primary; }
+.checkbox-tick {
+  width: 18rpx;
+  height: 9rpx;
+  margin-top: -4rpx;
+  box-sizing: border-box;
+  border-left: 4rpx solid $color-surface;
+  border-bottom: 4rpx solid $color-surface;
+  border-bottom-left-radius: 2rpx;
+  transform: rotate(-45deg);
+}
+.agreement-text {
+  flex: 1;
+  padding-top: 4rpx;
+  font-size: $font-sm;
+  line-height: 1.6;
+  color: $text-2;
+}
+
+.link { color: $color-primary; border-radius: $radius-2xs; transition: background 0.2s ease; }
+.link--hover { background: $color-primary-bg; }
+.link--aux { font-size: $font-sm; }
+.link--strong { font-weight: 600; }
+
+/* ===== 其他登录方式（卡片内） ===== */
+.other-login { margin-top: $space-xs; }
+.other-divider { display: flex; align-items: center; gap: $space-xs; margin-bottom: $space-sm; }
+.other-line { flex: 1; height: 2rpx; background: rgba(58, 143, 104, 0.14); }
+.other-label { font-size: $font-sm; color: $text-3; }
+.wx-register-hint { margin-top: $space-2xs; text-align: center; font-size: $font-sm; color: $text-3; }
+
+/* ===== 底部注册入口 + 页脚 ===== */
 .auth-actions {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: $space-2xs;
   margin-top: $space-module;
-  padding-top: $space-sm;
-  border-top: 2rpx solid $divider;
-  font-size: $font-body;
+  font-size: $font-cap;
 }
 .auth-actions__tip { color: $text-3; }
+.auth-footer {
+  margin-top: $space-module;
+  text-align: center;
+  font-size: $font-sm;
+  color: $text-3;
+  letter-spacing: 2rpx;
+  opacity: 0.8;
+}
 </style>

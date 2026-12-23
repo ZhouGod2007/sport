@@ -193,121 +193,128 @@ onMounted(loadCaptcha)
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .auth-page {
   min-height: 100vh;
   padding: 60rpx 40rpx;
   box-sizing: border-box;
-  background: linear-gradient(160deg, #e8f8f0 0%, #f4f6f9 45%);
+  background: linear-gradient(160deg, $color-primary-bg 0%, $color-bg-top 60%);
 }
 
 .auth-brand {
   text-align: center;
-  margin-bottom: 48rpx;
+  margin-bottom: $space-module;
 }
 
 .brand-mark {
   width: 112rpx;
   height: 112rpx;
   line-height: 112rpx;
-  margin: 0 auto 24rpx;
-  border-radius: 28rpx;
-  background: #17b978;
-  color: #ffffff;
+  margin: 0 auto $space-sm;
+  border-radius: $radius-lg;
+  background: $color-primary;
+  color: $color-surface;
   font-size: 56rpx;
   font-weight: 700;
+  box-shadow: $shadow-btn;
 }
 
 .brand-title {
   font-size: 34rpx;
   font-weight: 700;
+  color: $text-1;
 }
 
 .brand-slogan {
   margin-top: 12rpx;
-  color: #8a94a6;
-  font-size: 24rpx;
+  color: $text-3;
+  font-size: $font-cap;
 }
 
 .auth-card {
-  background: #ffffff;
-  border-radius: 24rpx;
+  background: $color-surface;
+  border-radius: $radius-lg;
   padding: 44rpx 36rpx;
-  box-shadow: 0 8rpx 32rpx rgba(38, 48, 62, 0.06);
+  box-shadow: $shadow-card;
 }
 
 .card-heading {
   font-size: 36rpx;
   font-weight: 700;
+  color: $text-1;
 }
 
 .card-sub {
-  color: #8a94a6;
-  font-size: 24rpx;
-  margin: 8rpx 0 36rpx;
+  color: $text-3;
+  font-size: $font-cap;
+  margin: $space-2xs 0 36rpx;
 }
 
 .field {
   position: relative;
-  margin-bottom: 32rpx;
+  margin-bottom: $space-card;
 }
 
 .field-label {
   font-size: 26rpx;
-  color: #4a5568;
+  color: $text-2;
   margin-bottom: 12rpx;
 }
 
 .field-input {
   height: 88rpx;
-  background: #f4f6f9;
-  border-radius: 16rpx;
-  padding: 0 24rpx;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
+  border-radius: $radius-md;
+  padding: 0 $space-sm;
   font-size: 28rpx;
+  color: $text-1;
 }
 
 .pwd-toggle {
   position: absolute;
-  right: 24rpx;
+  right: $space-sm;
   top: 58rpx;
-  font-size: 24rpx;
-  color: #17b978;
-  padding: 8rpx;
+  font-size: $font-cap;
+  color: $color-primary;
+  padding: $space-2xs;
 }
 
 .pwd-strength {
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  gap: $space-xs;
   margin-top: 12rpx;
 }
 
 .pwd-bars {
   display: flex;
-  gap: 8rpx;
+  gap: $space-2xs;
 }
 
 .pwd-bar {
   width: 64rpx;
   height: 8rpx;
-  border-radius: 4rpx;
-  background: #e5e9f0;
+  border-radius: $radius-xs;
+  background: $divider;
 
   &.active[data-level='1'] {
-    background: #f56c6c;
+    background: $color-error;
   }
 
   &.active[data-level='2'] {
-    background: #e6a23c;
+    background: $color-accent-deep;
   }
 
   &.active[data-level='3'] {
-    background: #17b978;
+    background: $color-primary;
   }
 }
 
 .pwd-label {
-  font-size: 22rpx;
-  color: #8a94a6;
+  font-size: $font-sm;
+  color: $text-3;
 }
 
 .captcha-row {
@@ -323,14 +330,14 @@ onMounted(loadCaptcha)
 .captcha-image {
   width: 220rpx;
   height: 88rpx;
-  border-radius: 16rpx;
-  background: #f4f6f9;
+  border-radius: $radius-md;
+  background: $color-input-bg;
 }
 
 .captcha-refresh {
   margin-top: 12rpx;
-  font-size: 24rpx;
-  color: #17b978;
+  font-size: $font-cap;
+  color: $color-primary;
   text-align: right;
 }
 
@@ -338,8 +345,8 @@ onMounted(loadCaptcha)
   display: flex;
   align-items: flex-start;
   gap: 12rpx;
-  margin: 8rpx 0 28rpx;
-  color: #8a94a6;
+  margin: $space-2xs 0 28rpx;
+  color: $text-3;
   font-size: 23rpx;
   line-height: 1.6;
 }
@@ -352,18 +359,18 @@ onMounted(loadCaptcha)
   width: 30rpx;
   height: 30rpx;
   margin-top: 2rpx;
-  border: 2rpx solid #c5cfca;
+  border: 2rpx solid $color-input-border;
   border-radius: 6rpx;
-  color: #ffffff;
+  color: $color-surface;
 
   &.checked {
-    border-color: #17b978;
-    background: #17b978;
+    border-color: $color-primary;
+    background: $color-primary;
   }
 }
 
 .checkbox-tick {
-  font-size: 22rpx;
+  font-size: $font-sm;
   line-height: 1;
 }
 
@@ -376,14 +383,14 @@ onMounted(loadCaptcha)
 }
 
 .auth-actions {
-  margin-top: 32rpx;
+  margin-top: $space-card;
   text-align: center;
   font-size: 26rpx;
-  color: #8a94a6;
+  color: $text-3;
 }
 
 .auth-link {
-  color: #17b978;
-  margin-left: 8rpx;
+  color: $color-primary;
+  margin-left: $space-2xs;
 }
 </style>

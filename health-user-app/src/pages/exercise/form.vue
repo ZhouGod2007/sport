@@ -226,6 +226,8 @@ onLoad(async options => {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/tokens.scss';
+
 .form-page {
   padding-bottom: 60rpx;
 }
@@ -236,14 +238,14 @@ onLoad(async options => {
 
 .field-label {
   font-size: 26rpx;
-  color: #4a5568;
-  margin-bottom: 16rpx;
+  color: $text-2;
+  margin-bottom: $space-xs;
 }
 
 .type-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: $space-xs;
 }
 
 .types-state {
@@ -251,16 +253,16 @@ onLoad(async options => {
   align-items: center;
   gap: 20rpx;
   min-height: 64rpx;
-  color: #8a94a6;
-  font-size: 24rpx;
+  color: $text-3;
+  font-size: $font-cap;
 }
 
 .types-error {
-  color: #d94848;
+  color: $color-error;
 }
 
 .types-retry {
-  color: #17b978;
+  color: $color-primary;
   font-weight: 600;
 }
 
@@ -269,7 +271,7 @@ onLoad(async options => {
 }
 
 .custom-type-toggle {
-  color: #17b978;
+  color: $color-primary;
   font-size: 26rpx;
 }
 
@@ -279,56 +281,65 @@ onLoad(async options => {
 
 .custom-type-input {
   height: 80rpx;
-  padding: 0 24rpx;
-  background: #f4f6f9;
-  border-radius: 14rpx;
+  padding: 0 $space-sm;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
+  border-radius: $radius-md;
   font-size: 26rpx;
+  color: $text-1;
 }
 
 .custom-type-buttons {
   display: flex;
-  gap: 16rpx;
-  margin-top: 16rpx;
+  gap: $space-xs;
+  margin-top: $space-xs;
 }
 
 .chip {
-  padding: 14rpx 32rpx;
-  border-radius: 999rpx;
-  background: #f4f6f9;
+  padding: 14rpx $space-card;
+  border-radius: $radius-pill;
+  background: $color-tag-bg;
   font-size: 26rpx;
-  color: #4a5568;
+  color: $text-2;
 
   &.active {
-    background: #17b978;
-    color: #ffffff;
+    background: $color-primary;
+    color: $color-surface;
     font-weight: 600;
+    box-shadow: $shadow-btn;
   }
 }
 
 .picker-value {
   height: 88rpx;
   line-height: 88rpx;
-  background: #f4f6f9;
-  border-radius: 16rpx;
-  padding: 0 24rpx;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
+  border-radius: $radius-md;
+  padding: 0 $space-sm;
   font-size: 28rpx;
+  color: $text-1;
 }
 
 .field-input {
   height: 88rpx;
-  background: #f4f6f9;
-  border-radius: 16rpx;
-  padding: 0 24rpx;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
+  border-radius: $radius-md;
+  padding: 0 $space-sm;
   font-size: 28rpx;
+  color: $text-1;
 }
 
 .remark-input {
   width: 100%;
   box-sizing: border-box;
   height: 180rpx;
-  background: #f4f6f9;
-  border-radius: 16rpx;
-  padding: 24rpx;
+  background: $color-input-bg;
+  border: 1rpx solid $color-input-border;
+  border-radius: $radius-md;
+  padding: $space-sm;
   font-size: 26rpx;
+  color: $text-1;
 }
 </style>
