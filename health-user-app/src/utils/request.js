@@ -41,36 +41,47 @@ function redirectToLogin() {
 }
 
 export default function request(options) {
+  // 网络层偶发断连（如 TLS 握手被重置）时自动重试，业务错误不重试
+  const maxRetry = options.retry ?? 2
   return new Promise((resolve, reject) => {
     const token = getToken()
     const header = { ...(options.header || {}) }
     if (token) {
       header.Authorization = `Bearer ${token}`
     }
-    uni.request({
-      url: BASE_URL + options.url,
-      method: (options.method || 'get').toUpperCase(),
-      data: options.data ?? options.params,
-      header,
-      timeout: 15000,
-      success: res => {
-        const data = res.data
-        if (res.statusCode >= 200 && res.statusCode < 300 && data?.code === 200) {
-          resolve(data)
-          return
+    const attempt = (left) => {
+      uni.request({
+        url: BASE_URL + options.url,
+        method: (options.method || 'get').toUpperCase(),
+        data: options.data ?? options.params,
+        header,
+        timeout: 15000,
+        success: res => {
+          const data = res.data
+          if (res.statusCode >= 200 && res.statusCode < 300 && data?.code === 200) {
+            resolve(data)
+            return
+          }
+          const error = businessError(data, res.statusCode)
+          notify(error.message, options)
+          if (error.code === 401 && token) {
+            redirectToLogin()
+          }
+          reject(error)
+        },
+        fail: err => {
+          const msg = err.errMsg || '网络连接失败'
+          const networkFail = !err.statusCode || /request:fail|timeout|ECONN|SSL|handshake/i.test(msg)
+          if (left > 0 && networkFail) {
+            setTimeout(() => attempt(left - 1), 300)
+            return
+          }
+          const error = businessError({ msg })
+          notify(error.message, options)
+          reject(error)
         }
-        const error = businessError(data, res.statusCode)
-        notify(error.message, options)
-        if (error.code === 401 && token) {
-          redirectToLogin()
-        }
-        reject(error)
-      },
-      fail: err => {
-        const error = businessError({ msg: err.errMsg || '网络连接失败' })
-        notify(error.message, options)
-        reject(error)
-      }
-    })
+      })
+    }
+    attempt(maxRetry)
   })
 }
